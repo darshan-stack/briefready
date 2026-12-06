@@ -1,1 +1,90 @@
-# briefready
+# BriefReady
+
+**Turn vague client messages into clear, evidence-backed project briefs.**
+
+BriefReady helps freelancers, developers, designers and small teams clarify a project before work begins. Paste a client request; BriefReady extracts requirements, checks every quoted item against the original wording, separates **Confirmed**, **Unclear** and **Missing** information, then creates an editable brief, deliverables checklist and prioritised client questions.
+
+## Product principles
+
+- **Evidence before confidence.** A requirement is only confirmed when its supporting quote is present in the original request.
+- **No invented scope.** Unresolved fields stay labelled as items to confirm.
+- **Human control.** Users review, edit and copy the result before sharing it.
+- **Privacy by default.** Analysis requests are not stored by the application. Saved history is optional and requires sign-in.
+- **One focused workflow.** No email, chat or project-management integrations are needed for the core product.
+
+## Stack
+
+- Next.js App Router, React and TypeScript
+- OpenAI Responses API with Zod-backed Structured Outputs
+- Deterministic server-side quote verification
+- Supabase Auth + Postgres for optional saved briefs
+- Postgres Row Level Security for per-user data isolation
+- Upstash Redis rate limiting for production API protection
+- Vitest for unit tests; GitHub Actions for CI
+
+## Local development
+
+1. Use Node.js 22.13 or newer.
+2. Install dependencies: `npm install`.
+3. Copy `.env.example` to `.env.local`.
+4. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, and both Upstash REST credentials. Supabase settings are optional for local analysis.
+5. Run `npm run dev` and open http://localhost:3000.
+
+The analysis endpoint intentionally returns a clear configuration error when the OpenAI key is missing. In production, it also fails closed when Upstash rate limiting is not configured.
+
+## Supabase setup (optional saved history)
+
+Use a **dedicated BriefReady Supabase project**. Do not apply the migration to an unrelated database.
+
+1. Create a Supabase project and copy its Project URL and publishable key into the environment variables.
+2. Apply `supabase/migrations/20261206000000_create_briefs.sql` using the Supabase SQL editor or CLI.
+3. Enable Email/Password sign-in in Supabase Auth and configure the site URL plus `/auth/callback` as an allowed redirect.
+4. Keep the service-role key out of the application. The app uses only the publishable key and the signed-in user's session.
+5. Verify RLS with two test accounts before enabling saved history for users.
+
+The migration grants table access only to `authenticated`, enables RLS and scopes every policy to `auth.uid()`. Users can only read, insert or delete their own brief records.
+
+## Required production environment
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Yes | Server-side requirement extraction |
+| `OPENAI_MODEL` | Recommended | Model name; defaults to `gpt-5.5` |
+| `UPSTASH_REDIS_REST_URL` | Yes | Shared rate-limit storage |
+| `UPSTASH_REDIS_REST_TOKEN` | Yes | Shared rate-limit authentication |
+| `NEXT_PUBLIC_SUPABASE_URL` | Optional | Enable accounts and saved history |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Optional | Browser-safe Supabase key |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical URL and auth redirects |
+
+Never prefix OpenAI or Upstash credentials with `NEXT_PUBLIC_`.
+
+## Quality checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+The CI workflow runs these checks on pushes and pull requests. A production release still needs a real deployment smoke test, configured service credentials, Supabase RLS verification and a review of the deployed UI at mobile and desktop widths.
+
+## Impeccable design reference
+
+The visual system follows the user's requested editorial direction and the Impeccable skill's guidance for Operate surfaces: restrained semantic color, clear task hierarchy, complete interaction states, keyboard access, responsive composition, and a rendered-result review. See [pbakaus/impeccable](https://github.com/pbakaus/impeccable) and `DESIGN.md`.
+
+## Security and privacy notes
+
+- API keys are server-side only.
+- Analysis requests are sent to the configured model provider with response storage disabled; the provider's own data-retention terms still apply.
+- The app does not persist source requests unless a signed-in user explicitly saves a brief.
+- Rate limiting uses a hashed client identifier and a shared Upstash store.
+- Database ownership is enforced by RLS, not by trusting a client-supplied user ID.
+- Configure provider keys in Vercel/hosting secrets, not in Git.
+
+## Current limitations
+
+- User authentication and saved history require a separately configured Supabase project.
+- Robust production rate limiting requires Upstash credentials.
+- Email verification and password reset delivery depend on Supabase Auth email configuration.
+- The app does not send client questions automatically; users copy them and send through their existing channel.
