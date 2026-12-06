@@ -84,10 +84,11 @@ const systemPrompt = [
   "Missing means an important decision is not settled. Use an empty evidenceQuote.",
   "Every non-missing evidenceQuote must be a verbatim, contiguous excerpt from the source. Preserve exact spelling and wording.",
   "Surface qualifying vague terms only when they occur in the source. Include subjective visual descriptors such as modern or premium and vague urgency such as quickly; do not invent terms.",
+  "When the source uses a subjective visual descriptor such as modern or premium, add a distinct requirement named Visual Direction with status unclear and an exact source quote. Do not represent it only as a vague term or merge it into the Website deliverable.",
   "Urgency wording such as quickly, soon or ASAP indicates an unclear delivery timeline, not a confirmed date or duration. Quote it and ask for a target date.",
   "For website requests, check required pages/site structure, visual direction, functionality, content/assets, delivery timing and acceptance criteria. Record relevant absent decisions as Missing with an empty evidenceQuote. If no page list is supplied, include a missing item such as Required pages / site structure; do not invent page names or features.",
   "If vague wording exists for a dimension, mark that dimension Unclear rather than Missing. Do not duplicate the same decision as both Unclear and Missing.",
-  "A marketing aspiration such as attract more customers is not a measurable acceptance criterion.",
+  "A marketing aspiration such as attract more customers is not a measurable acceptance criterion. Do not classify it as an acceptance_criteria requirement.",
   "Ask short, prioritised questions that address important unresolved decisions.",
   "Do not add technology choices, budgets, page counts, deadlines, responsibilities or acceptance criteria not stated by the client.",
   "Return only the structured JSON requested."
@@ -113,8 +114,11 @@ function quoteExists(source, quote) {
 function expectationResults(testCase, requirements) {
   return testCase.expectedFindings.map((expected) => {
     const aliases = expected.matchAny.map(normalise);
+    // Match a benchmark concept against the extracted requirement label only.
+    // Evidence quotes are deliberately excluded: a word such as "modern" in
+    // the Website quote must not make it a Visual Direction requirement.
     const candidates = requirements.filter((item) => {
-      const searchable = normalise(item.item + " " + item.evidenceQuote);
+      const searchable = normalise(item.item);
       return aliases.some((alias) => searchable.includes(alias));
     });
     const observed = candidates.find((item) => item.status === expected.status) || candidates[0];

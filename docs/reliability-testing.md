@@ -51,7 +51,7 @@ Do not paste API keys into source files, GitHub issues, chat messages, or shell 
 
 ## 4. What the live evaluator measures
 
-- Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. The matcher considers both the model item label and its evidence quote; review the stored model output for all misses. This is a useful coverage signal, not a complete semantic-accuracy score.
+- Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. The matcher considers the model item label only, not its evidence quote, to avoid matching unrelated findings based on shared wording. Review stored model output for all misses. This is a useful coverage signal, not a complete semantic-accuracy score.
 - Expected vague-term match rate: share of annotated source terms that appear in the model's `vagueTerms[].term` output. This measures term surfacing separately from evidence-quote validity.
 - Unsupported requirement quotes and unsupported vague-term quotes: each is counted separately, with a combined raw unsupported-evidence total for quick review.
 - Model-output diagnostics: JSON reports retain the extracted requirements, vague terms and client questions for synthetic fixtures so reviewers can inspect why a benchmark finding matched or missed.

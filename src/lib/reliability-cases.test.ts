@@ -19,6 +19,12 @@ describe("BriefReady reliability evaluation dataset", () => {
 
     expect(timing).toMatchObject({ status: "unclear", evidenceQuote: "quickly" });
     expect(pages).toMatchObject({ status: "missing", evidenceQuote: "" });
+    const visual = testCase!.expectedFindings.find((finding) => finding.label === "Visual direction");
+    expect(visual).toMatchObject({ status: "unclear", evidenceQuote: "modern" });
+    expect(visual!.matchAny).toEqual(expect.arrayContaining(["visual direction", "design direction"]));
+    expect(visual!.matchAny).not.toContain("modern");
+    expect(timing!.matchAny).not.toContain("quickly");
+    expect(pages!.matchAny).not.toContain("page");
     expect(testCase!.expectedVagueTerms).toEqual(expect.arrayContaining(["modern", "quickly", "premium"]));
   });
 
