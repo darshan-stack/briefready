@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expectationResults, normalizeWhitespace, normalise, quoteExists } from "./reliability-matching.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
@@ -36,70 +37,6 @@ const client = new OpenAI({
   maxRetries: 1,
   defaultHeaders: { "X-Title": "BriefReady Reliability Evaluation" }
 });
-
-function normalizeWhitespace(value) {
-  return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function normalise(value) {
-  return normalizeWhitespace(value).toLowerCase();
-}
-
-// Match the production evidence guard: normalize whitespace only; preserve case.
-function quoteExists(source, quote) {
-  const needle = normalizeWhitespace(quote);
-  return needle.length > 0 && normalizeWhitespace(source).includes(needle);
-}
-
-function expectationResults(testCase, requirements) {
-  return testCase.expectedFindings.map((expected) => {
-    const aliases = expected.matchAny.map(normalise);
-    const labelCandidates = requirements.filter((item) => {
-      const label = normalise(item.item);
-      const wordCount = label ? label.split(/\s+/).length : 0;
-      if (label.length > 80 || wordCount > 8) return false;
-      return aliases.some((alias) =>
-        label === alias ||
-        label.startsWith(alias + " ") ||
-        label.endsWith(" " + alias) ||
-        label.includes(" " + alias + " ")
-      );
-    });
-
-    // A source-grounded expected quote can identify a concept even when the
-    // model uses a broader label (for example, "Required pages" for "Menu page").
-    // Missing expectations have no quote and therefore still require a label match.
-    const evidenceCandidates = expected.evidenceQuote
-      ? requirements.filter((item) =>
-          item.status !== "missing" &&
-          quoteExists(testCase.sourceRequest, expected.evidenceQuote) &&
-          quoteExists(item.evidenceQuote, expected.evidenceQuote)
-        )
-      : [];
-
-    const candidates = [...new Set([...labelCandidates, ...evidenceCandidates])];
-    const observed =
-      labelCandidates.find((item) => item.status === expected.status) ||
-      evidenceCandidates.find((item) => item.status === expected.status) ||
-      labelCandidates[0] ||
-      evidenceCandidates[0] ||
-      null;
-    const labelMatched = labelCandidates.some((item) => item.status === expected.status);
-    const evidenceMatched = evidenceCandidates.some((item) => item.status === expected.status);
-    return {
-      label: expected.label,
-      expectedStatus: expected.status,
-      observedStatus: observed ? observed.status : "not_found",
-      observedItem: observed ? observed.item : null,
-      observedEvidenceQuote: observed ? observed.evidenceQuote : null,
-      matchedBy: labelMatched ? "label" : evidenceMatched ? "source_quote" : "none",
-      labelMatched,
-      evidenceMatched,
-      matched: labelMatched || evidenceMatched,
-      ambiguousCandidates: candidates.length > 1
-    };
-  });
-}
 
 function vagueTermResults(testCase, vagueTerms) {
   return testCase.expectedVagueTerms.map((expected) => {
@@ -236,9 +173,9 @@ for (const testCase of selectedCases) {
         errorCode: error && typeof error.code === "string" ? error.code : null,
         httpStatus: error && (error.status || error.statusCode || error.response?.status) ? (error.status || error.statusCode || error.response.status) : null
       });
-      console.error("[" + testCase.id + " #" + repeat + "] failed: " +
+      console.error("[" + testCase.id + " #" + repeat + "] failed at " + failureStage + ": " +
         (error && error.name ? error.name : "Error") + " (HTTP " +
-        (error && error.status ? error.status : "unknown") + ")");
+        (error && (error.status || error.statusCode || error.response?.status) ? (error.status || error.statusCode || error.response.status) : "unknown") + ")");
     }
   }
 }
@@ -342,7 +279,7 @@ for (const item of records) {
       " | " + (item.invalidRequirementQuotes + item.missingEvidenceQuoteViolations + item.invalidRequirementLabels + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
   } else {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Error (" + item.errorType + ") | " +
-      item.latencyMs + " ms | — | — | — | — |");
+      item.latencyMs + " ms | — | — | — | — | — |");
   }
 }
 const missedFindings = completed.flatMap((record) =>
