@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
-  Check,
-  CheckCircle2,
   Clipboard,
   FileText,
   HelpCircle,
@@ -50,6 +49,7 @@ function PriorityLabel({ priority }: { priority: "high" | "medium" | "low" }) {
 }
 
 export default function BriefReadyWorkspace() {
+  const router = useRouter();
   const [sourceRequest, setSourceRequest] = useState("");
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [draft, setDraft] = useState("");
@@ -58,7 +58,6 @@ export default function BriefReadyWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
 
   const counts = useMemo(() => ({
     confirmed: analysis?.requirements.filter((item) => item.status === "confirmed").length ?? 0,
@@ -103,9 +102,7 @@ export default function BriefReadyWorkspace() {
   async function copyText(text: string, successMessage: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setIsCopied(true);
       setNotice(successMessage);
-      window.setTimeout(() => setIsCopied(false), 1800);
     } catch {
       setError("Clipboard access was blocked. Select the text and copy it manually.");
     }
@@ -135,7 +132,7 @@ export default function BriefReadyWorkspace() {
       });
       const payload = await response.json() as { error?: string };
       if (response.status === 401) {
-        window.location.assign("/auth?next=%2Fhistory");
+        router.push("/auth?next=%2Fhistory");
         return;
       }
       if (!response.ok) throw new Error(payload.error || "Your brief could not be saved.");
