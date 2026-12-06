@@ -43,6 +43,7 @@ export interface VagueTermCase {
 export interface VagueTermCandidate {
   term: string;
   evidenceQuote: string;
+  whyItNeedsClarification?: string;
 }
 
 export interface VagueTermMatch {
