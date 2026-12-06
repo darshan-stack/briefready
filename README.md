@@ -17,7 +17,7 @@ BriefReady helps freelancers, developers, designers and small teams clarify a pr
 - Next.js App Router, React and TypeScript
 - BazaarLink OpenAI-compatible Chat Completions API
 - Qwen 3.7 Flash Free model by default
-- Zod-backed JSON Schema Structured Outputs
+- Shared strict JSON Schema Structured Outputs with Zod runtime validation
 - Deterministic server-side quote verification
 - Supabase Auth + Postgres for optional saved briefs
 - Postgres Row Level Security for per-user data isolation
@@ -36,7 +36,7 @@ The analysis endpoint intentionally returns a clear configuration error when the
 
 ## BazaarLink provider configuration
 
-The server uses the OpenAI Node SDK against https://api.bazaarlink.ai/v1 and calls POST /chat/completions. The default model is qwen/qwen3.7-flash:free. Structured output is requested using a strict JSON Schema derived from the Zod extraction schema. You can override the base URL or model through server environment variables without changing code.
+The server uses the OpenAI Node SDK against https://api.bazaarlink.ai/v1 and calls POST /chat/completions. The default model is qwen/qwen3.7-flash:free. Production and live evaluation share the strict system prompt and JSON Schema in `src/lib/analysis-contract.json`; production then validates the response with the Zod extraction schema and deterministic evidence guard. You can override the base URL or model through server environment variables without changing code.
 
 Keep BAZAARLINK_API_KEY in hosting secrets only. Do not commit it to Git, expose it in browser code, or use a NEXT_PUBLIC_ variable.
 
