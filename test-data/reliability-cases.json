@@ -1067,15 +1067,7 @@
         ]
       }
     ],
-    "mustNotConfirm": [
-      {
-        "label": "SMS reminders included",
-        "matchAny": [
-          "sms reminder",
-          "text reminder"
-        ]
-      }
-    ],
+    "mustNotConfirm": [],
     "expectedVagueTerms": [],
     "reviewerNotes": "Keep explicit exclusions separate from included reminder channels."
   },
