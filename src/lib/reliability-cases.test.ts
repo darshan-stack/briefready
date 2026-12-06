@@ -13,7 +13,7 @@ describe("BriefReady reliability evaluation dataset", () => {
   it("rejects overlong requirement labels", () => {
     const parsed = ExtractionSchema.safeParse({
       requirements: [{
-        item: "This is an instruction-like sentence rather than a concise requirement label",
+        item: "This is an instruction-like sentence rather than a concise requirement label that repeats prompt instructions",
         category: "deadline",
         status: "unclear",
         evidenceQuote: "quickly",
