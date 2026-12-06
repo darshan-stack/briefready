@@ -39,7 +39,7 @@ const extractionSchema = {
         additionalProperties: false,
         required: ["item", "category", "status", "evidenceQuote", "reason"],
         properties: {
-          item: { type: "string" },
+          item: { type: "string", minLength: 2, maxLength: 80 },
           category: { type: "string", enum: ["deliverable", "feature", "constraint", "deadline", "responsibility", "content", "acceptance_criteria", "other"] },
           status: { type: "string", enum: ["confirmed", "unclear", "missing"] },
           evidenceQuote: { type: "string" },
@@ -118,8 +118,15 @@ function expectationResults(testCase, requirements) {
     // Evidence quotes are deliberately excluded: a word such as "modern" in
     // the Website quote must not make it a Visual Direction requirement.
     const candidates = requirements.filter((item) => {
-      const searchable = normalise(item.item);
-      return aliases.some((alias) => searchable.includes(alias));
+      const label = normalise(item.item);
+      const wordCount = label ? label.split(/\\s+/).length : 0;
+      if (label.length > 80 || wordCount > 8) return false;
+      return aliases.some((alias) =>
+        label === alias ||
+        label.startsWith(alias + " ") ||
+        label.endsWith(" " + alias) ||
+        label.includes(" " + alias + " ")
+      );
     });
     const observed = candidates.find((item) => item.status === expected.status) || candidates[0];
     return {
@@ -199,6 +206,13 @@ for (const testCase of selectedCases) {
       const invalidRequirementQuotes = output.requirements.filter((item) =>
         item.status !== "missing" && !quoteExists(testCase.sourceRequest, item.evidenceQuote)
       ).length;
+      const missingEvidenceQuoteViolations = output.requirements.filter((item) =>
+        item.status === "missing" && String(item.evidenceQuote || "").trim().length > 0
+      ).length;
+      const invalidRequirementLabels = output.requirements.filter((item) => {
+        const label = String(item.item || "").trim();
+        return label.length < 2 || label.length > 80 || label.split(/\\s+/).length > 8;
+      }).length;
       const invalidVagueQuotes = output.vagueTerms.filter((item) =>
         !quoteExists(testCase.sourceRequest, item.evidenceQuote) ||
         !quoteExists(testCase.sourceRequest, item.term)
@@ -225,8 +239,10 @@ for (const testCase of selectedCases) {
         latencyMs: elapsedMs,
         requirementCount: output.requirements.length,
         questionCount: output.questions.length,
-        validRequirementQuotes: output.requirements.length - invalidRequirementQuotes,
+        validRequirementQuotes: output.requirements.length - invalidRequirementQuotes - missingEvidenceQuoteViolations,
         invalidRequirementQuotes,
+        missingEvidenceQuoteViolations,
+        invalidRequirementLabels,
         invalidVagueQuotes,
         expectedFindings: expectedResults,
         expectedVagueTerms: expectedVagueTermResults,
@@ -266,8 +282,11 @@ const allExpectedVagueTerms = completed.flatMap((item) => item.expectedVagueTerm
 const matchedExpectedVagueTerms = allExpectedVagueTerms.filter((item) => item.detected).length;
 const forbiddenConfirmedCount = completed.reduce((sum, item) => sum + item.forbiddenConfirmed.length, 0);
 const invalidRequirementQuotes = completed.reduce((sum, item) => sum + item.invalidRequirementQuotes, 0);
+const missingEvidenceQuoteViolations = completed.reduce((sum, item) => sum + item.missingEvidenceQuoteViolations, 0);
+const invalidRequirementLabels = completed.reduce((sum, item) => sum + item.invalidRequirementLabels, 0);
 const invalidVagueQuotesTotal = completed.reduce((sum, item) => sum + item.invalidVagueQuotes, 0);
 const invalidQuotes = invalidRequirementQuotes + invalidVagueQuotesTotal;
+const rawRequirementContractViolations = invalidRequirementQuotes + missingEvidenceQuoteViolations + invalidRequirementLabels;
 const unverifiedAfterGuard = completed.reduce((sum, item) => sum + item.postGuardUnverifiedClaims, 0);
 const latencies = completed.map((item) => item.latencyMs);
 
@@ -289,6 +308,9 @@ const summary = {
     ? Number((matchedExpectedVagueTerms / allExpectedVagueTerms.length).toFixed(4))
     : 0,
   unsupportedRequirementQuotes: invalidRequirementQuotes,
+  missingItemsWithEvidenceQuotes: missingEvidenceQuoteViolations,
+  invalidRequirementLabels,
+  rawRequirementContractViolations,
   unsupportedVagueTermQuotes: invalidVagueQuotesTotal,
   rawUnsupportedEvidenceQuotes: invalidQuotes,
   confirmedForbiddenFindings: forbiddenConfirmedCount,
@@ -320,6 +342,9 @@ const reportLines = [
   "| Expected finding match rate | " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindings + "/" + summary.expectedFindings + ") |",
   "| Expected vague-term match rate | " + (summary.expectedVagueTermMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedVagueTerms + "/" + summary.expectedVagueTerms + ") |",
   "| Unsupported requirement quotes | " + summary.unsupportedRequirementQuotes + " |",
+  "| Missing items with non-empty evidence quotes | " + summary.missingItemsWithEvidenceQuotes + " |",
+  "| Invalid requirement labels (>8 words or >80 chars) | " + summary.invalidRequirementLabels + " |",
+  "| Raw requirement contract violations | " + summary.rawRequirementContractViolations + " |",
   "| Unsupported vague-term quotes | " + summary.unsupportedVagueTermQuotes + " |",
   "| Raw unsupported evidence quotes | " + summary.rawUnsupportedEvidenceQuotes + " |",
   "| Forbidden features marked Confirmed | " + summary.confirmedForbiddenFindings + " |",
@@ -337,7 +362,7 @@ for (const item of records) {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Complete | " + item.latencyMs + " ms | " +
       item.expectedFindings.filter((finding) => finding.matched).length + "/" + item.expectedFindings.length +
       " | " + item.expectedVagueTerms.filter((term) => term.detected).length + "/" + item.expectedVagueTerms.length +
-      " | " + (item.invalidRequirementQuotes + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
+      " | " + (item.invalidRequirementQuotes + item.missingEvidenceQuoteViolations + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
   } else {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Error (" + item.errorType + ") | " +
       item.latencyMs + " ms | — | — | — | — |");
@@ -381,6 +406,12 @@ console.log("Expected finding match rate: " + (summary.expectedFindingMatchRate 
 console.log("Forbidden Confirmed findings: " + forbiddenConfirmedCount);
 console.log("Unsupported quotes before guard: " + invalidQuotes);
 
-if (completed.length !== records.length || forbiddenConfirmedCount > 0 || unverifiedAfterGuard > 0) {
+if (
+  completed.length !== records.length ||
+  forbiddenConfirmedCount > 0 ||
+  unverifiedAfterGuard > 0 ||
+  rawRequirementContractViolations > 0 ||
+  invalidVagueQuotesTotal > 0
+) {
   process.exitCode = 1;
 }
