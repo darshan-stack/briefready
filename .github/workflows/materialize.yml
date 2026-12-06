@@ -1,10 +1,22 @@
-name: Materialize BriefReady source
+name: BriefReady CI and source materializer
 
 on:
   push:
     branches: [main]
     paths:
       - "source-bundle.part-*"
+      - "package.json"
+      - "src/**"
+      - "supabase/**"
+      - "tsconfig.json"
+      - "next.config.ts"
+      - "eslint.config.mjs"
+      - "Dockerfile"
+      - ".env.example"
+      - "README.md"
+      - "PRODUCT.md"
+      - "DESIGN.md"
+      - "docs/**"
 
 permissions:
   contents: write
@@ -18,22 +30,25 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Reconstruct and expand application source
+      - name: Reconstruct source bundle when present
         shell: bash
         run: |
           set -euo pipefail
-          cat source-bundle.part-* | base64 --decode > source-bundle.tar.xz
-          tar -tJf source-bundle.tar.xz
-          tar -xJf source-bundle.tar.xz -C .
-          # The GitHub App token is allowed to write source files, but not new
-          # workflow files. Keep the pre-existing bootstrap workflow untouched.
-          rm -f .github/workflows/ci.yml
-          rm -f source-bundle.tar.xz source-bundle.part-*
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Build BriefReady production application"
-          git push origin HEAD:main
+          if compgen -G "source-bundle.part-*" > /dev/null; then
+            cat source-bundle.part-* | base64 --decode > source-bundle.tar.xz
+            xz --test source-bundle.tar.xz
+            tar -xJf source-bundle.tar.xz -C .
+            # The GitHub App token can write source files but not new workflow files.
+            rm -f .github/workflows/ci.yml
+            rm -f source-bundle.tar.xz source-bundle.part-*
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Build BriefReady production application"
+              git push origin HEAD:main
+            fi
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -46,6 +61,8 @@ jobs:
         run: |
           git add package-lock.json
           if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Add npm lockfile"
             git push origin HEAD:main
           fi
