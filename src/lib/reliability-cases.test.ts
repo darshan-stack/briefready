@@ -32,7 +32,7 @@ describe("BriefReady reliability evaluation dataset", () => {
   });
 
   it("keeps language support separate from the language-switcher requirement in BR-17", () => {
-    const testCase = reliabilityCases.find((item) => item.id === "BR-17");
+    const testCase = reliabilityCases.find((item) => item.id === "BR-17") as Parameters<typeof expectationResults>[0] | undefined;
     expect(testCase).toBeDefined();
 
     const switcherOnly = expectationResults(testCase!, [{
