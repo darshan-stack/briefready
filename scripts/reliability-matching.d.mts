@@ -32,6 +32,7 @@ export interface FindingMatch {
 export function normalizeWhitespace(value: string): string;
 export function normalise(value: string): string;
 export function quoteExists(source: string, quote: string): boolean;
+export function countMissingEvidenceQuoteViolations(requirements: RequirementCandidate[]): number;
 export function expectationResults(testCase: ReliabilityCase, requirements: RequirementCandidate[]): FindingMatch[];
 
 
