@@ -11,6 +11,7 @@ import {
   HelpCircle,
   LoaderCircle,
   LockKeyhole,
+  MessageCircle,
   Save,
   ShieldCheck,
   Sparkles
@@ -58,6 +59,12 @@ export default function BriefReadyWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [replyChannel, setReplyChannel] = useState<"whatsapp" | "email">("whatsapp");
+  const [replyTone, setReplyTone] = useState<"professional" | "friendly" | "concise">("friendly");
+  const [replySubject, setReplySubject] = useState("");
+  const [replyText, setReplyText] = useState("");
+  const [isGeneratingReply, setIsGeneratingReply] = useState(false);
+  const [replyError, setReplyError] = useState("");
 
   const counts = useMemo(() => ({
     confirmed: analysis?.requirements.filter((item) => item.status === "confirmed").length ?? 0,
@@ -71,6 +78,9 @@ export default function BriefReadyWorkspace() {
     setNotice("");
     setAnalysis(null);
     setDraft("");
+    setReplySubject("");
+    setReplyText("");
+    setReplyError("");
 
     if (sourceRequest.trim().length < 12) {
       setError("Add a little more detail so BriefReady has something useful to review.");
@@ -117,6 +127,44 @@ export default function BriefReadyWorkspace() {
     link.click();
     URL.revokeObjectURL(url);
     setNotice("Your editable Markdown brief has been downloaded.");
+  }
+
+  async function generateClientReply() {
+    if (!analysis) return;
+    setReplyError("");
+    setReplySubject("");
+    setReplyText("");
+    setIsGeneratingReply(true);
+
+    const unresolvedItems = analysis.requirements
+      .filter((item) => item.status !== "confirmed")
+      .map((item) => ({ item: item.item, status: item.status, reason: item.reason }));
+
+    try {
+      const response = await fetch("/api/client-message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: replyChannel,
+          tone: replyTone,
+          unresolvedItems,
+          questions: analysis.questions
+        })
+      });
+      const payload = await response.json() as {
+        draft?: { subject: string; message: string };
+        error?: string;
+      };
+      if (!response.ok || !payload.draft) {
+        throw new Error(payload.error || "The client message could not be drafted.");
+      }
+      setReplySubject(payload.draft.subject);
+      setReplyText(payload.draft.message);
+    } catch (caught) {
+      setReplyError(caught instanceof Error ? caught.message : "The client message could not be drafted.");
+    } finally {
+      setIsGeneratingReply(false);
+    }
   }
 
   async function saveBrief() {
@@ -293,7 +341,51 @@ export default function BriefReadyWorkspace() {
                   {analysis.questions.length === 0 ? <p className="empty-note">No questions were generated. Review the missing and unclear items above and add any follow-up questions yourself.</p> : analysis.questions.map((question, index) => (
                     <article className="question-row" key={`${question.question}-${index}`}><div className="question-number">{String(index + 1).padStart(2, "0")}</div><div className="question-body"><div className="question-meta"><span>{question.topic}</span><PriorityLabel priority={question.priority} /></div><p>{question.question}</p></div></article>
                   ))}
-                  {analysis.questions.length > 0 && <button className="text-button copy-questions" type="button" onClick={() => copyText(analysis.questions.map((question, index) => `${index + 1}. ${question.question}`).join("\n"), "Client questions copied.")}><Clipboard size={15} /> Copy questions</button>}
+                  {analysis.questions.length > 0 && <button className="text-button copy-questions" type="button" onClick={() => copyText(analysis.questions.map((question, index) => `${index + 1}. ${question.question}`).join("\n"), "Client questions copied.")}><Clipboard size={15} /> Copy questions</button>} 
+                  <section className="reply-composer" aria-labelledby="reply-composer-title">
+                    <div className="reply-composer-heading">
+                      <div>
+                        <span className="eyebrow">AI REPLY COMPOSER</span>
+                        <h4 id="reply-composer-title">Turn open questions into a client-ready message.</h4>
+                        <p>Creates an editable draft from unresolved items. Nothing is sent automatically.</p>
+                      </div>
+                      <span className="reply-composer-icon"><MessageCircle size={19} /></span>
+                    </div>
+                    <div className="reply-controls">
+                      <label className="reply-control">Channel
+                        <select value={replyChannel} onChange={(event) => setReplyChannel(event.target.value as "whatsapp" | "email")}>
+                          <option value="whatsapp">WhatsApp</option>
+                          <option value="email">Email</option>
+                        </select>
+                      </label>
+                      <label className="reply-control">Tone
+                        <select value={replyTone} onChange={(event) => setReplyTone(event.target.value as "professional" | "friendly" | "concise")}>
+                          <option value="friendly">Friendly</option>
+                          <option value="professional">Professional</option>
+                          <option value="concise">Concise</option>
+                        </select>
+                      </label>
+                      <button className="primary-button small-button" type="button" onClick={generateClientReply} disabled={isGeneratingReply || (analysis.requirements.every((item) => item.status === "confirmed") && analysis.questions.length === 0)}>
+                        {isGeneratingReply ? <><LoaderCircle className="spin" size={15} /> Drafting…</> : <><Sparkles size={15} /> Draft client message</>}
+                      </button>
+                    </div>
+                    {replyError && <p className="form-message error-message" role="alert">{replyError}</p>}
+                    {replyText && (
+                      <div className="reply-result">
+                        {replyChannel === "email" && (
+                          <label className="reply-field">Subject
+                            <input value={replySubject} onChange={(event) => setReplySubject(event.target.value)} maxLength={120} />
+                          </label>
+                        )}
+                        <label className="reply-field">Editable message
+                          <textarea value={replyText} onChange={(event) => setReplyText(event.target.value)} rows={7} maxLength={1800} />
+                        </label>
+                        <button className="text-button" type="button" onClick={() => copyText(replyChannel === "email" ? `Subject: ${replySubject}\n\n${replyText}` : replyText, "Client message copied. Review it before sending.")}>
+                          <Clipboard size={15} /> Copy draft
+                        </button>
+                      </div>
+                    )}
+                  </section>
                 </div>
               </div>
             )}
