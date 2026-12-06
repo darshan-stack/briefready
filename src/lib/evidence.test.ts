@@ -24,6 +24,28 @@ describe("evidence verification", () => {
     expect(quoteExistsInSource("Build a website", "website for payments")).toBe(false);
   });
 
+  it("rejects non-contiguous quotes that use ellipses to join source fragments", () => {
+    expect(quoteExistsInSource("A user must be able to add stock items.", "A user must be able to add... stock items")).toBe(false);
+    expect(quoteExistsInSource("A user must be able to edit stock items.", "edit... stock items")).toBe(false);
+  });
+
+  it("downgrades an Unclear item when its evidence quote is empty", () => {
+    const extraction = ExtractionSchema.parse({
+      requirements: [{
+        item: "User roles",
+        category: "feature",
+        status: "unclear",
+        evidenceQuote: "",
+        reason: "No source wording supports this item."
+      }],
+      vagueTerms: [],
+      questions: []
+    });
+    const result = verifyExtraction("Build a small internal dashboard.", extraction);
+    expect(result.requirements[0]).toMatchObject({ status: "missing", evidenceQuote: "" });
+    expect(result.evidence.downgraded).toBe(1);
+  });
+
   it("downgrades unsupported evidence and filters unsupported vague terms", () => {
     const parsed = ExtractionSchema.parse(baseExtraction);
     const result = verifyExtraction("Build a website quickly", parsed);
