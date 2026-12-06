@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "evaluate:live": "node scripts/evaluate-live.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

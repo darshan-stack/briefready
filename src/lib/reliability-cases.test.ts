@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { ExtractionSchema } from "./analysis-schema";
+import { buildBriefMarkdown } from "./brief";
+import { quoteExistsInSource, verifyExtraction } from "./evidence";
+import reliabilityCases from "../../test-data/reliability-cases.json";
+
+describe("BriefReady reliability evaluation dataset", () => {
+  it("contains 20 distinct, labelled synthetic scenarios", () => {
+    expect(reliabilityCases).toHaveLength(20);
+    expect(new Set(reliabilityCases.map((testCase) => testCase.id)).size).toBe(20);
+  });
+
+  it.each(reliabilityCases)("$id — $title", (testCase) => {
+    expect(testCase.sourceRequest.length).toBeGreaterThanOrEqual(12);
+    expect(testCase.expectedFindings.length).toBeGreaterThan(0);
+
+    for (const finding of testCase.expectedFindings) {
+      if (finding.status === "missing") {
+        expect(finding.evidenceQuote).toBe("");
+      } else {
+        expect(finding.evidenceQuote.length).toBeGreaterThan(0);
+        expect(quoteExistsInSource(testCase.sourceRequest, finding.evidenceQuote)).toBe(true);
+      }
+    }
+
+    for (const term of testCase.expectedVagueTerms) {
+      expect(quoteExistsInSource(testCase.sourceRequest, term)).toBe(true);
+    }
+
+    const extraction = ExtractionSchema.parse({
+      requirements: testCase.expectedFindings.map((finding) => ({
+        item: finding.label,
+        category: "other",
+        status: finding.status,
+        evidenceQuote: finding.evidenceQuote,
+        reason: "Expected result in the curated reliability fixture."
+      })),
+      vagueTerms: testCase.expectedVagueTerms.map((term) => ({
+        term,
+        evidenceQuote: term,
+        whyItNeedsClarification: "The source wording is subjective or not measurable."
+      })),
+      questions: [{
+        question: "Please confirm the remaining project details.",
+        priority: "high",
+        topic: "Scope"
+      }]
+    });
+
+    const verified = verifyExtraction(testCase.sourceRequest, extraction);
+    expect(verified.requirements.map((item) => item.status)).toEqual(
+      testCase.expectedFindings.map((finding) => finding.status)
+    );
+    expect(verified.evidence.downgraded).toBe(0);
+
+    const brief = buildBriefMarkdown(testCase.sourceRequest, verified);
+    const confirmedScope = brief.split("## Confirmed scope")[1].split("## Deliverables checklist")[0];
+
+    for (const finding of testCase.expectedFindings) {
+      if (finding.status === "confirmed") {
+        expect(confirmedScope).toContain(finding.label);
+      } else {
+        expect(confirmedScope).not.toContain(finding.label);
+      }
+    }
+    expect(brief).toContain("## To be confirmed");
+    expect(brief).toContain("## Original request");
+
+    const poisonedExtraction = ExtractionSchema.parse({
+      ...extraction,
+      requirements: [
+        ...extraction.requirements,
+        {
+          item: "Invented requirement sentinel",
+          category: "acceptance_criteria",
+          status: "confirmed",
+          evidenceQuote: "__BRIEFREADY_UNSUPPORTED_SENTINEL_42__",
+          reason: "This is deliberately unsupported test data."
+        }
+      ]
+    });
+    const guarded = verifyExtraction(testCase.sourceRequest, poisonedExtraction);
+    const invented = guarded.requirements.find((item) => item.item === "Invented requirement sentinel");
+    expect(invented?.status).toBe("missing");
+    expect(invented?.evidenceQuote).toBe("");
+    expect(guarded.evidence.downgraded).toBe(1);
+
+    const guardedBrief = buildBriefMarkdown(testCase.sourceRequest, guarded);
+    const guardedScope = guardedBrief.split("## Confirmed scope")[1].split("## Deliverables checklist")[0];
+    expect(guardedScope).not.toContain("Invented requirement sentinel");
+  });
+});

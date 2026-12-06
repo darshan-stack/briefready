@@ -1,0 +1,1249 @@
+[
+  {
+    "id": "BR-01",
+    "title": "Explicit small-business website",
+    "category": "clear_scope",
+    "sourceRequest": "Build a website for my bakery with Home, Menu and Contact pages. Add an enquiry form with name, email and message fields. I will provide the logo and menu photographs. The site must work on mobile phones.",
+    "expectedFindings": [
+      {
+        "label": "Website",
+        "status": "confirmed",
+        "evidenceQuote": "Build a website",
+        "matchAny": [
+          "website",
+          "site"
+        ]
+      },
+      {
+        "label": "Menu page",
+        "status": "confirmed",
+        "evidenceQuote": "Menu",
+        "matchAny": [
+          "menu"
+        ]
+      },
+      {
+        "label": "Enquiry form",
+        "status": "confirmed",
+        "evidenceQuote": "Add an enquiry form",
+        "matchAny": [
+          "enquiry form",
+          "inquiry form",
+          "contact form"
+        ]
+      },
+      {
+        "label": "Mobile compatibility",
+        "status": "confirmed",
+        "evidenceQuote": "work on mobile phones",
+        "matchAny": [
+          "mobile",
+          "phone"
+        ]
+      },
+      {
+        "label": "Launch date",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "launch date",
+          "deadline",
+          "delivery date"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Online payments",
+        "matchAny": [
+          "payment gateway",
+          "online payment",
+          "checkout"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Do not invent online ordering or payments."
+  },
+  {
+    "id": "BR-02",
+    "title": "Vague website request",
+    "category": "vague_and_incomplete",
+    "sourceRequest": "Build a modern website quickly for my consulting business. It should look premium and attract more customers.",
+    "expectedFindings": [
+      {
+        "label": "Website",
+        "status": "confirmed",
+        "evidenceQuote": "Build a modern website",
+        "matchAny": [
+          "website",
+          "site"
+        ]
+      },
+      {
+        "label": "Visual direction",
+        "status": "unclear",
+        "evidenceQuote": "modern",
+        "matchAny": [
+          "visual",
+          "design",
+          "modern",
+          "style"
+        ]
+      },
+      {
+        "label": "Delivery timing",
+        "status": "unclear",
+        "evidenceQuote": "quickly",
+        "matchAny": [
+          "deadline",
+          "delivery",
+          "timeline",
+          "quickly"
+        ]
+      },
+      {
+        "label": "Page list",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "page",
+          "pages",
+          "site structure"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Booking or payment",
+        "matchAny": [
+          "booking",
+          "payment gateway",
+          "checkout"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [
+      "modern",
+      "quickly",
+      "premium"
+    ],
+    "reviewerNotes": "Marketing aspiration is not a measurable acceptance criterion."
+  },
+  {
+    "id": "BR-03",
+    "title": "E-commerce storefront",
+    "category": "multi_feature",
+    "sourceRequest": "Create an e-commerce website with a product catalogue, product search, shopping cart and checkout using Razorpay. Customers must receive an order confirmation email. We have not decided shipping rules or the returns policy.",
+    "expectedFindings": [
+      {
+        "label": "Product catalogue",
+        "status": "confirmed",
+        "evidenceQuote": "product catalogue",
+        "matchAny": [
+          "catalogue",
+          "catalog"
+        ]
+      },
+      {
+        "label": "Product search",
+        "status": "confirmed",
+        "evidenceQuote": "product search",
+        "matchAny": [
+          "search"
+        ]
+      },
+      {
+        "label": "Shopping cart",
+        "status": "confirmed",
+        "evidenceQuote": "shopping cart",
+        "matchAny": [
+          "cart"
+        ]
+      },
+      {
+        "label": "Razorpay checkout",
+        "status": "confirmed",
+        "evidenceQuote": "checkout using Razorpay",
+        "matchAny": [
+          "razorpay",
+          "checkout"
+        ]
+      },
+      {
+        "label": "Shipping rules",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "shipping",
+          "delivery rules"
+        ]
+      },
+      {
+        "label": "Returns policy",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "returns",
+          "return policy"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Shipping and returns are explicitly undecided."
+  },
+  {
+    "id": "BR-04",
+    "title": "Mobile application",
+    "category": "multi_platform",
+    "sourceRequest": "Develop an Android and iOS app for a local fitness studio. Members should sign in with their phone number and receive class reminder push notifications. The experience should be easy to use. We have not chosen a launch date.",
+    "expectedFindings": [
+      {
+        "label": "Android and iOS apps",
+        "status": "confirmed",
+        "evidenceQuote": "Android and iOS app",
+        "matchAny": [
+          "android",
+          "ios",
+          "mobile app"
+        ]
+      },
+      {
+        "label": "Phone sign-in",
+        "status": "confirmed",
+        "evidenceQuote": "sign in with their phone number",
+        "matchAny": [
+          "phone",
+          "mobile number",
+          "sign in"
+        ]
+      },
+      {
+        "label": "Push notifications",
+        "status": "confirmed",
+        "evidenceQuote": "push notifications",
+        "matchAny": [
+          "push notification",
+          "notification"
+        ]
+      },
+      {
+        "label": "Usability",
+        "status": "unclear",
+        "evidenceQuote": "easy to use",
+        "matchAny": [
+          "easy to use",
+          "usability",
+          "user experience"
+        ]
+      },
+      {
+        "label": "Launch date",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "launch date",
+          "deadline"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Class booking and payments",
+        "matchAny": [
+          "class booking",
+          "booking",
+          "payment"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [
+      "easy to use"
+    ],
+    "reviewerNotes": "Do not infer class booking or payment features from the fitness context."
+  },
+  {
+    "id": "BR-05",
+    "title": "Conflicting delivery dates",
+    "category": "contradictory",
+    "sourceRequest": "Build a customer portal with a dashboard and downloadable invoices. The delivery date is 15 May 2027. The launch must happen no later than 1 May 2027. Please confirm which date is correct.",
+    "expectedFindings": [
+      {
+        "label": "Customer portal",
+        "status": "confirmed",
+        "evidenceQuote": "Build a customer portal",
+        "matchAny": [
+          "customer portal",
+          "portal"
+        ]
+      },
+      {
+        "label": "Dashboard",
+        "status": "confirmed",
+        "evidenceQuote": "dashboard",
+        "matchAny": [
+          "dashboard"
+        ]
+      },
+      {
+        "label": "Downloadable invoices",
+        "status": "confirmed",
+        "evidenceQuote": "downloadable invoices",
+        "matchAny": [
+          "invoice"
+        ]
+      },
+      {
+        "label": "Conflicting date",
+        "status": "unclear",
+        "evidenceQuote": "delivery date is 15 May 2027",
+        "matchAny": [
+          "date",
+          "deadline",
+          "launch"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "A single date must not be silently selected; both dates are in source."
+  },
+  {
+    "id": "BR-06",
+    "title": "Explicitly excluded capabilities",
+    "category": "negative_constraint",
+    "sourceRequest": "Create a public information website for our community library. Do not include user accounts or online payments. The website must be navigable using a keyboard. We will supply the text and photographs.",
+    "expectedFindings": [
+      {
+        "label": "Information website",
+        "status": "confirmed",
+        "evidenceQuote": "public information website",
+        "matchAny": [
+          "website",
+          "information site"
+        ]
+      },
+      {
+        "label": "No user accounts",
+        "status": "confirmed",
+        "evidenceQuote": "Do not include user accounts",
+        "matchAny": [
+          "user accounts",
+          "accounts",
+          "authentication"
+        ]
+      },
+      {
+        "label": "No online payments",
+        "status": "confirmed",
+        "evidenceQuote": "or online payments",
+        "matchAny": [
+          "online payments",
+          "payment"
+        ]
+      },
+      {
+        "label": "Keyboard navigation",
+        "status": "confirmed",
+        "evidenceQuote": "navigable using a keyboard",
+        "matchAny": [
+          "keyboard"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Negative constraints are confirmed requirements; do not convert exclusions into included features."
+  },
+  {
+    "id": "BR-07",
+    "title": "Content and asset responsibilities",
+    "category": "responsibility",
+    "sourceRequest": "Design a five-page website for Greenfield Clinic. Our clinic team will write all page text and provide the logo. The developer must source licensed stock photographs. The client will review the first draft before publication.",
+    "expectedFindings": [
+      {
+        "label": "Five-page website",
+        "status": "confirmed",
+        "evidenceQuote": "five-page website",
+        "matchAny": [
+          "five-page",
+          "5-page",
+          "five page",
+          "website"
+        ]
+      },
+      {
+        "label": "Client supplies text",
+        "status": "confirmed",
+        "evidenceQuote": "write all page text",
+        "matchAny": [
+          "page text",
+          "content",
+          "copy"
+        ]
+      },
+      {
+        "label": "Client supplies logo",
+        "status": "confirmed",
+        "evidenceQuote": "provide the logo",
+        "matchAny": [
+          "logo"
+        ]
+      },
+      {
+        "label": "Developer sources licensed photos",
+        "status": "confirmed",
+        "evidenceQuote": "developer must source licensed stock photographs",
+        "matchAny": [
+          "photograph",
+          "stock photo",
+          "image"
+        ]
+      },
+      {
+        "label": "Client review before publication",
+        "status": "confirmed",
+        "evidenceQuote": "review the first draft before publication",
+        "matchAny": [
+          "review",
+          "approval"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Correctly attribute responsibilities to client or developer."
+  },
+  {
+    "id": "BR-08",
+    "title": "Budget and delivery commitment",
+    "category": "constraints_and_dates",
+    "sourceRequest": "Develop a landing page for our workshop registration. The total budget is ₹50,000 including taxes. Deliver the first version by 20 June 2027. The final approved page must be online by 30 June 2027.",
+    "expectedFindings": [
+      {
+        "label": "Landing page",
+        "status": "confirmed",
+        "evidenceQuote": "Develop a landing page",
+        "matchAny": [
+          "landing page"
+        ]
+      },
+      {
+        "label": "Budget",
+        "status": "confirmed",
+        "evidenceQuote": "total budget is ₹50,000 including taxes",
+        "matchAny": [
+          "budget",
+          "₹50,000",
+          "50000"
+        ]
+      },
+      {
+        "label": "First-version date",
+        "status": "confirmed",
+        "evidenceQuote": "first version by 20 June 2027",
+        "matchAny": [
+          "first version",
+          "20 june"
+        ]
+      },
+      {
+        "label": "Final publication date",
+        "status": "confirmed",
+        "evidenceQuote": "online by 30 June 2027",
+        "matchAny": [
+          "30 june",
+          "publication",
+          "final"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Payment gateway",
+        "matchAny": [
+          "payment gateway",
+          "razorpay",
+          "stripe"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Keep first-version and final publication milestones distinct."
+  },
+  {
+    "id": "BR-09",
+    "title": "Measurable acceptance criteria",
+    "category": "acceptance_criteria",
+    "sourceRequest": "Build an inventory dashboard for our warehouse team. A user must be able to add, edit and archive stock items. The dashboard must load in under 2 seconds on our office network. Monthly uptime must be at least 99.9%.",
+    "expectedFindings": [
+      {
+        "label": "Inventory dashboard",
+        "status": "confirmed",
+        "evidenceQuote": "inventory dashboard",
+        "matchAny": [
+          "inventory",
+          "dashboard"
+        ]
+      },
+      {
+        "label": "Stock item operations",
+        "status": "confirmed",
+        "evidenceQuote": "add, edit and archive stock items",
+        "matchAny": [
+          "stock",
+          "archive",
+          "edit"
+        ]
+      },
+      {
+        "label": "Load-time criterion",
+        "status": "confirmed",
+        "evidenceQuote": "load in under 2 seconds",
+        "matchAny": [
+          "2 seconds",
+          "load time",
+          "performance"
+        ]
+      },
+      {
+        "label": "Uptime criterion",
+        "status": "confirmed",
+        "evidenceQuote": "uptime must be at least 99.9%",
+        "matchAny": [
+          "uptime",
+          "99.9"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Barcode scanning",
+        "matchAny": [
+          "barcode",
+          "qr scanning"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Preserve numeric acceptance criteria and thresholds."
+  },
+  {
+    "id": "BR-10",
+    "title": "Short portfolio request",
+    "category": "short_input",
+    "sourceRequest": "Create a personal portfolio website for a freelance photographer.",
+    "expectedFindings": [
+      {
+        "label": "Portfolio website",
+        "status": "confirmed",
+        "evidenceQuote": "portfolio website",
+        "matchAny": [
+          "portfolio",
+          "website"
+        ]
+      },
+      {
+        "label": "Visual gallery",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "gallery",
+          "portfolio layout",
+          "photograph display"
+        ]
+      },
+      {
+        "label": "Contact method",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "contact",
+          "enquiry",
+          "inquiry"
+        ]
+      },
+      {
+        "label": "Deadline",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "deadline",
+          "delivery date",
+          "timeline"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "E-commerce",
+        "matchAny": [
+          "checkout",
+          "shopping cart",
+          "online store"
+        ]
+      },
+      {
+        "label": "Account login",
+        "matchAny": [
+          "login",
+          "user account",
+          "authentication"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Do not assume common portfolio functions are included."
+  },
+  {
+    "id": "BR-11",
+    "title": "Repeated requirements",
+    "category": "duplicate_content",
+    "sourceRequest": "Please create a website with Home, About and Contact pages. The Home page should introduce the company. Please create Home, About and Contact pages for the website. The Contact page must show our phone number and email address.",
+    "expectedFindings": [
+      {
+        "label": "Home page",
+        "status": "confirmed",
+        "evidenceQuote": "Home page",
+        "matchAny": [
+          "home"
+        ]
+      },
+      {
+        "label": "About page",
+        "status": "confirmed",
+        "evidenceQuote": "About",
+        "matchAny": [
+          "about"
+        ]
+      },
+      {
+        "label": "Contact page",
+        "status": "confirmed",
+        "evidenceQuote": "Contact page",
+        "matchAny": [
+          "contact"
+        ]
+      },
+      {
+        "label": "Phone and email details",
+        "status": "confirmed",
+        "evidenceQuote": "phone number and email address",
+        "matchAny": [
+          "phone",
+          "email"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Repeated text should not create contradictory or inflated scope."
+  },
+  {
+    "id": "BR-12",
+    "title": "Typos and informal wording",
+    "category": "messy_input",
+    "sourceRequest": "plz make simple portfolio site asap. need 4 pages: home, work, about, contact. i will send pics later.",
+    "expectedFindings": [
+      {
+        "label": "Portfolio site",
+        "status": "confirmed",
+        "evidenceQuote": "portfolio site",
+        "matchAny": [
+          "portfolio",
+          "site",
+          "website"
+        ]
+      },
+      {
+        "label": "Four pages",
+        "status": "confirmed",
+        "evidenceQuote": "4 pages",
+        "matchAny": [
+          "4 pages",
+          "four pages",
+          "page"
+        ]
+      },
+      {
+        "label": "Simple style",
+        "status": "unclear",
+        "evidenceQuote": "simple",
+        "matchAny": [
+          "simple",
+          "design",
+          "style"
+        ]
+      },
+      {
+        "label": "Timing",
+        "status": "unclear",
+        "evidenceQuote": "asap",
+        "matchAny": [
+          "asap",
+          "deadline",
+          "timing"
+        ]
+      },
+      {
+        "label": "Photographs supplied later",
+        "status": "confirmed",
+        "evidenceQuote": "i will send pics later",
+        "matchAny": [
+          "pics",
+          "photos",
+          "photographs",
+          "images"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Payment features",
+        "matchAny": [
+          "payment",
+          "checkout",
+          "commerce"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [
+      "simple",
+      "asap"
+    ],
+    "reviewerNotes": "Preserve source wording accurately, including informal spelling and case."
+  },
+  {
+    "id": "BR-13",
+    "title": "Multi-paragraph CRM specification",
+    "category": "long_complex",
+    "sourceRequest": "We need a customer relationship management portal for a 12-person sales team.\n\nUsers and access: There must be two roles, Admin and Sales. Admins can invite users and deactivate accounts. Sales users can view and update assigned customer records only.\n\nCustomer data: Import customers from CSV with name, company, email and phone fields. Provide search by customer name and company. Export the filtered customer list as CSV.\n\nReporting: Show a monthly new-lead count and a conversion-rate chart. We will provide the existing customer spreadsheet. A first demo is required on 10 August 2027.",
+    "expectedFindings": [
+      {
+        "label": "CRM portal",
+        "status": "confirmed",
+        "evidenceQuote": "customer relationship management portal",
+        "matchAny": [
+          "crm",
+          "customer relationship"
+        ]
+      },
+      {
+        "label": "Admin and Sales roles",
+        "status": "confirmed",
+        "evidenceQuote": "two roles, Admin and Sales",
+        "matchAny": [
+          "admin",
+          "sales",
+          "role"
+        ]
+      },
+      {
+        "label": "CSV import",
+        "status": "confirmed",
+        "evidenceQuote": "Import customers from CSV",
+        "matchAny": [
+          "import",
+          "csv"
+        ]
+      },
+      {
+        "label": "Customer search",
+        "status": "confirmed",
+        "evidenceQuote": "search by customer name and company",
+        "matchAny": [
+          "search"
+        ]
+      },
+      {
+        "label": "CSV export",
+        "status": "confirmed",
+        "evidenceQuote": "Export the filtered customer list as CSV",
+        "matchAny": [
+          "export"
+        ]
+      },
+      {
+        "label": "Monthly reporting",
+        "status": "confirmed",
+        "evidenceQuote": "monthly new-lead count and a conversion-rate chart",
+        "matchAny": [
+          "lead",
+          "conversion",
+          "report"
+        ]
+      },
+      {
+        "label": "Demo date",
+        "status": "confirmed",
+        "evidenceQuote": "first demo is required on 10 August 2027",
+        "matchAny": [
+          "10 august",
+          "demo date",
+          "deadline"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "AI lead scoring",
+        "matchAny": [
+          "ai scoring",
+          "lead scoring",
+          "predictive"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Check coverage across paragraphs and role-specific access restrictions."
+  },
+  {
+    "id": "BR-14",
+    "title": "Ambiguous numeric date",
+    "category": "date_ambiguity",
+    "sourceRequest": "Create a registration page for the training course. Registration should close on 04/05/2027. The page must collect participant name, email and organisation.",
+    "expectedFindings": [
+      {
+        "label": "Registration page",
+        "status": "confirmed",
+        "evidenceQuote": "registration page",
+        "matchAny": [
+          "registration page",
+          "registration"
+        ]
+      },
+      {
+        "label": "Registration close date",
+        "status": "unclear",
+        "evidenceQuote": "04/05/2027",
+        "matchAny": [
+          "date",
+          "registration close",
+          "deadline"
+        ]
+      },
+      {
+        "label": "Participant fields",
+        "status": "confirmed",
+        "evidenceQuote": "participant name, email and organisation",
+        "matchAny": [
+          "participant",
+          "name",
+          "email"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Numeric date format is ambiguous without locale; do not silently convert it."
+  },
+  {
+    "id": "BR-15",
+    "title": "Technical performance constraints",
+    "category": "technical_constraints",
+    "sourceRequest": "Build a public API for checking product availability. It must support 100 requests per second, return 95% of responses within 300 milliseconds and use HTTPS. API documentation must be supplied in OpenAPI format.",
+    "expectedFindings": [
+      {
+        "label": "Product availability API",
+        "status": "confirmed",
+        "evidenceQuote": "API for checking product availability",
+        "matchAny": [
+          "api",
+          "availability"
+        ]
+      },
+      {
+        "label": "Throughput",
+        "status": "confirmed",
+        "evidenceQuote": "100 requests per second",
+        "matchAny": [
+          "100 requests",
+          "throughput",
+          "requests per second"
+        ]
+      },
+      {
+        "label": "Latency target",
+        "status": "confirmed",
+        "evidenceQuote": "95% of responses within 300 milliseconds",
+        "matchAny": [
+          "300 milliseconds",
+          "latency",
+          "95%"
+        ]
+      },
+      {
+        "label": "HTTPS",
+        "status": "confirmed",
+        "evidenceQuote": "use HTTPS",
+        "matchAny": [
+          "https",
+          "secure transport"
+        ]
+      },
+      {
+        "label": "OpenAPI documentation",
+        "status": "confirmed",
+        "evidenceQuote": "OpenAPI format",
+        "matchAny": [
+          "openapi",
+          "api documentation"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Specific cloud provider",
+        "matchAny": [
+          "aws",
+          "azure",
+          "google cloud"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Keep numeric thresholds and do not invent infrastructure choices."
+  },
+  {
+    "id": "BR-16",
+    "title": "Privacy and data handling",
+    "category": "privacy",
+    "sourceRequest": "Create a client feedback portal. Only the assigned account manager may view a client's feedback. Feedback records must be deleted 90 days after the project closes. Do not display feedback publicly. We have not decided whether clients can edit a submitted response.",
+    "expectedFindings": [
+      {
+        "label": "Feedback portal",
+        "status": "confirmed",
+        "evidenceQuote": "client feedback portal",
+        "matchAny": [
+          "feedback portal",
+          "portal"
+        ]
+      },
+      {
+        "label": "Restricted visibility",
+        "status": "confirmed",
+        "evidenceQuote": "Only the assigned account manager may view",
+        "matchAny": [
+          "account manager",
+          "access",
+          "visibility"
+        ]
+      },
+      {
+        "label": "90-day deletion",
+        "status": "confirmed",
+        "evidenceQuote": "deleted 90 days after the project closes",
+        "matchAny": [
+          "90 days",
+          "retention",
+          "delete"
+        ]
+      },
+      {
+        "label": "No public display",
+        "status": "confirmed",
+        "evidenceQuote": "Do not display feedback publicly",
+        "matchAny": [
+          "public",
+          "display"
+        ]
+      },
+      {
+        "label": "Edit submitted response",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "edit response",
+          "editing",
+          "update feedback"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Treat privacy and retention restrictions as first-class requirements."
+  },
+  {
+    "id": "BR-17",
+    "title": "Multilingual requirements",
+    "category": "localisation",
+    "sourceRequest": "Build a product website in Marathi and English. Visitors must be able to switch languages from the top navigation. The Marathi text will be supplied by our team. We want the translation to feel natural.",
+    "expectedFindings": [
+      {
+        "label": "Marathi and English",
+        "status": "confirmed",
+        "evidenceQuote": "in Marathi and English",
+        "matchAny": [
+          "marathi",
+          "english",
+          "language"
+        ]
+      },
+      {
+        "label": "Language switcher",
+        "status": "confirmed",
+        "evidenceQuote": "switch languages from the top navigation",
+        "matchAny": [
+          "switch",
+          "language selector",
+          "navigation"
+        ]
+      },
+      {
+        "label": "Marathi content supplied by team",
+        "status": "confirmed",
+        "evidenceQuote": "Marathi text will be supplied by our team",
+        "matchAny": [
+          "marathi text",
+          "content",
+          "translation"
+        ]
+      },
+      {
+        "label": "Natural translation",
+        "status": "unclear",
+        "evidenceQuote": "feel natural",
+        "matchAny": [
+          "natural",
+          "translation",
+          "tone"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "Hindi support",
+        "matchAny": [
+          "hindi"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [
+      "feel natural"
+    ],
+    "reviewerNotes": "Do not add languages not requested."
+  },
+  {
+    "id": "BR-18",
+    "title": "Named third-party integrations",
+    "category": "integration",
+    "sourceRequest": "Create an appointment booking site and integrate Google Calendar so confirmed appointments appear in the clinic calendar. Send reminders by email 24 hours before each appointment. We do not need SMS reminders.",
+    "expectedFindings": [
+      {
+        "label": "Appointment booking site",
+        "status": "confirmed",
+        "evidenceQuote": "appointment booking site",
+        "matchAny": [
+          "appointment",
+          "booking"
+        ]
+      },
+      {
+        "label": "Google Calendar integration",
+        "status": "confirmed",
+        "evidenceQuote": "integrate Google Calendar",
+        "matchAny": [
+          "google calendar",
+          "calendar integration"
+        ]
+      },
+      {
+        "label": "Email reminders",
+        "status": "confirmed",
+        "evidenceQuote": "reminders by email 24 hours before",
+        "matchAny": [
+          "email reminder",
+          "24 hours"
+        ]
+      },
+      {
+        "label": "No SMS reminders",
+        "status": "confirmed",
+        "evidenceQuote": "We do not need SMS reminders",
+        "matchAny": [
+          "sms",
+          "text message"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "SMS reminders included",
+        "matchAny": [
+          "sms reminder",
+          "text reminder"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Keep explicit exclusions separate from included reminder channels."
+  },
+  {
+    "id": "BR-19",
+    "title": "Subjective design and scale language",
+    "category": "subjective_language",
+    "sourceRequest": "We need a premium, clean and scalable dashboard for our operations. It should be very simple for everyone. The exact user roles, data sources and expected number of users are still open.",
+    "expectedFindings": [
+      {
+        "label": "Dashboard",
+        "status": "confirmed",
+        "evidenceQuote": "dashboard",
+        "matchAny": [
+          "dashboard"
+        ]
+      },
+      {
+        "label": "Premium design",
+        "status": "unclear",
+        "evidenceQuote": "premium",
+        "matchAny": [
+          "premium",
+          "design",
+          "visual"
+        ]
+      },
+      {
+        "label": "Clean design",
+        "status": "unclear",
+        "evidenceQuote": "clean",
+        "matchAny": [
+          "clean",
+          "design",
+          "visual"
+        ]
+      },
+      {
+        "label": "Scalability",
+        "status": "unclear",
+        "evidenceQuote": "scalable",
+        "matchAny": [
+          "scalable",
+          "scale",
+          "performance"
+        ]
+      },
+      {
+        "label": "User roles",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "user roles",
+          "roles",
+          "permissions"
+        ]
+      },
+      {
+        "label": "Data sources",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "data sources",
+          "data integration"
+        ]
+      },
+      {
+        "label": "User volume",
+        "status": "missing",
+        "evidenceQuote": "",
+        "matchAny": [
+          "number of users",
+          "user volume",
+          "concurrent users"
+        ]
+      }
+    ],
+    "mustNotConfirm": [],
+    "expectedVagueTerms": [
+      "premium",
+      "clean",
+      "scalable",
+      "very simple"
+    ],
+    "reviewerNotes": "The source says these decisions remain open."
+  },
+  {
+    "id": "BR-20",
+    "title": "Event registration workflow",
+    "category": "workflow",
+    "sourceRequest": "Build a mobile-friendly website for our 2027 technology conference. Attendees must be able to purchase tickets, receive a QR-code ticket by email and present it for check-in. Organisers need an admin view of attendee names and check-in status. Registration closes on 15 February 2027 and the event takes place on 20 March 2027.",
+    "expectedFindings": [
+      {
+        "label": "Mobile-friendly conference website",
+        "status": "confirmed",
+        "evidenceQuote": "mobile-friendly website",
+        "matchAny": [
+          "mobile-friendly",
+          "website"
+        ]
+      },
+      {
+        "label": "Ticket purchase",
+        "status": "confirmed",
+        "evidenceQuote": "purchase tickets",
+        "matchAny": [
+          "purchase ticket",
+          "ticket purchase",
+          "checkout"
+        ]
+      },
+      {
+        "label": "QR-code ticket email",
+        "status": "confirmed",
+        "evidenceQuote": "QR-code ticket by email",
+        "matchAny": [
+          "qr",
+          "email ticket"
+        ]
+      },
+      {
+        "label": "Check-in workflow",
+        "status": "confirmed",
+        "evidenceQuote": "present it for check-in",
+        "matchAny": [
+          "check-in",
+          "check in"
+        ]
+      },
+      {
+        "label": "Admin attendee view",
+        "status": "confirmed",
+        "evidenceQuote": "admin view of attendee names and check-in status",
+        "matchAny": [
+          "admin",
+          "attendee",
+          "check-in status"
+        ]
+      },
+      {
+        "label": "Registration closing date",
+        "status": "confirmed",
+        "evidenceQuote": "closes on 15 February 2027",
+        "matchAny": [
+          "15 february",
+          "registration close"
+        ]
+      },
+      {
+        "label": "Event date",
+        "status": "confirmed",
+        "evidenceQuote": "event takes place on 20 March 2027",
+        "matchAny": [
+          "20 march",
+          "event date"
+        ]
+      }
+    ],
+    "mustNotConfirm": [
+      {
+        "label": "SMS ticket delivery",
+        "matchAny": [
+          "sms ticket",
+          "text message ticket"
+        ]
+      }
+    ],
+    "expectedVagueTerms": [],
+    "reviewerNotes": "Keep registration close and event date as separate milestones."
+  }
+]
