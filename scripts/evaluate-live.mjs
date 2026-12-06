@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectationResults, normalise, quoteExists } from "./reliability-matching.mjs";
+import { expectationResults, quoteExists, vagueTermExpectationResults } from "./reliability-matching.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
@@ -37,19 +37,6 @@ const client = new OpenAI({
   maxRetries: 1,
   defaultHeaders: { "X-Title": "BriefReady Reliability Evaluation" }
 });
-
-function vagueTermResults(testCase, vagueTerms) {
-  return testCase.expectedVagueTerms.map((expected) => {
-    const needle = normalise(expected);
-    const observed = vagueTerms.find((item) => normalise(item.term).includes(needle));
-    return {
-      term: expected,
-      detected: Boolean(observed),
-      observedTerm: observed ? observed.term : null,
-      observedEvidenceQuote: observed ? observed.evidenceQuote : null
-    };
-  });
-}
 
 function safeVerifiedRequirements(source, requirements) {
   return requirements.map((item) => {
@@ -121,7 +108,7 @@ for (const testCase of selectedCases) {
         !quoteExists(testCase.sourceRequest, item.term)
       ).length;
       const expectedResults = expectationResults(testCase, output.requirements);
-      const expectedVagueTermResults = vagueTermResults(testCase, output.vagueTerms);
+      const expectedVagueTermResults = vagueTermExpectationResults(testCase, output.vagueTerms);
       const forbiddenConfirmed = testCase.mustNotConfirm.filter((forbidden) => {
         const aliases = forbidden.matchAny.map(normalise);
         return output.requirements.some((item) =>
