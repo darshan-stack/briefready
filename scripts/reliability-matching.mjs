@@ -30,7 +30,8 @@ export function expectationResults(testCase, requirements) {
     // A source-grounded expected quote can identify a concept even when the
     // model uses a broader label. Missing expectations have no quote and
     // therefore still require a label match.
-    const evidenceCandidates = expected.evidenceQuote
+    const expectedQuoteWordCount = normalise(expected.evidenceQuote).split(/\s+/).filter(Boolean).length;
+    const evidenceCandidates = expected.evidenceQuote && expectedQuoteWordCount >= 2
       ? requirements.filter((item) =>
           item.status !== "missing" &&
           quoteExists(testCase.sourceRequest, expected.evidenceQuote) &&
