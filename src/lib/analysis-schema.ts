@@ -8,7 +8,7 @@ export const PrioritySchema = z.enum(["high", "medium", "low"]);
 
 export const ExtractionSchema = z.object({
   requirements: z.array(z.object({
-    item: z.string().trim().min(2).max(80),
+    item: z.string().min(2).max(80),
     category: RequirementCategorySchema,
     status: RequirementStatusSchema,
     evidenceQuote: z.string().max(500),
