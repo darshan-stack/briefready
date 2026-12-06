@@ -113,8 +113,11 @@ function quoteExists(source, quote) {
 function expectationResults(testCase, requirements) {
   return testCase.expectedFindings.map((expected) => {
     const aliases = expected.matchAny.map(normalise);
+    // Match a benchmark concept against the extracted requirement label only.
+    // Evidence quotes are deliberately excluded: a word such as "modern" in
+    // the Website quote must not make it a Visual Direction requirement.
     const candidates = requirements.filter((item) => {
-      const searchable = normalise(item.item + " " + item.evidenceQuote);
+      const searchable = normalise(item.item);
       return aliases.some((alias) => searchable.includes(alias));
     });
     const observed = candidates.find((item) => item.status === expected.status) || candidates[0];
