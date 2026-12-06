@@ -15,7 +15,9 @@ BriefReady helps freelancers, developers, designers and small teams clarify a pr
 ## Stack
 
 - Next.js App Router, React and TypeScript
-- OpenAI Responses API with Zod-backed Structured Outputs
+- BazaarLink OpenAI-compatible Chat Completions API
+- Qwen 3.7 Flash Free model by default
+- Zod-backed JSON Schema Structured Outputs
 - Deterministic server-side quote verification
 - Supabase Auth + Postgres for optional saved briefs
 - Postgres Row Level Security for per-user data isolation
@@ -27,10 +29,16 @@ BriefReady helps freelancers, developers, designers and small teams clarify a pr
 1. Use Node.js 22.13 or newer.
 2. Install dependencies: `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, and both Upstash REST credentials. Supabase settings are optional for local analysis.
+4. Set `BAZAARLINK_API_KEY`, and the BazaarLink base URL/model if you want to override the defaults. Set both Upstash REST credentials for production-like rate limiting. Supabase settings are optional for local analysis.
 5. Run `npm run dev` and open http://localhost:3000.
 
-The analysis endpoint intentionally returns a clear configuration error when the OpenAI key is missing. In production, it also fails closed when Upstash rate limiting is not configured.
+The analysis endpoint intentionally returns a clear configuration error when the BazaarLink key is missing. In production, it also fails closed when Upstash rate limiting is not configured.
+
+## BazaarLink provider configuration
+
+The server uses the OpenAI Node SDK against `https://api.bazaarlink.ai/v1` and calls `POST /chat/completions`. The default model is `qwen/qwen3.7-flash:free`. Structured output is requested using a strict JSON Schema derived from the Zod extraction schema. You can override the base URL or model through server environment variables without changing code.
+
+Keep `BAZAARLINK_API_KEY` in hosting secrets only. Do not commit it to Git, expose it in browser code, or use a `NEXT_PUBLIC_` variable.
 
 ## Supabase setup (optional saved history)
 
@@ -48,15 +56,16 @@ The migration grants table access only to `authenticated`, enables RLS and scope
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Yes | Server-side requirement extraction |
-| `OPENAI_MODEL` | Recommended | Model name; defaults to `gpt-5.5` |
+| `BAZAARLINK_API_KEY` | Yes | Server-side BazaarLink authentication |
+| `BAZAARLINK_BASE_URL` | Recommended | Defaults to `https://api.bazaarlink.ai/v1` |
+| `BAZAARLINK_MODEL` | Recommended | Defaults to `qwen/qwen3.7-flash:free` |
 | `UPSTASH_REDIS_REST_URL` | Yes | Shared rate-limit storage |
 | `UPSTASH_REDIS_REST_TOKEN` | Yes | Shared rate-limit authentication |
 | `NEXT_PUBLIC_SUPABASE_URL` | Optional | Enable accounts and saved history |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Optional | Browser-safe Supabase key |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical URL and auth redirects |
 
-Never prefix OpenAI or Upstash credentials with `NEXT_PUBLIC_`.
+Never prefix BazaarLink or Upstash credentials with `NEXT_PUBLIC_`.
 
 ## Quality checks
 
@@ -76,8 +85,8 @@ The visual system follows the user's requested editorial direction and the Impec
 ## Security and privacy notes
 
 - API keys are server-side only.
-- Analysis requests are sent to the configured model provider with response storage disabled; the provider's own data-retention terms still apply.
-- The app does not persist source requests unless a signed-in user explicitly saves a brief.
+- Analysis requests are sent to BazaarLink with request storage not enabled by BriefReady; the provider's own processing and retention terms still apply.
+- The app does not persist source requests unless a signed-in user explicitly saves the brief.
 - Rate limiting uses a hashed client identifier and a shared Upstash store.
 - Database ownership is enforced by RLS, not by trusting a client-supplied user ID.
 - Configure provider keys in Vercel/hosting secrets, not in Git.
