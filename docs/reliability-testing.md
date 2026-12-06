@@ -51,8 +51,10 @@ Do not paste API keys into source files, GitHub issues, chat messages, or shell 
 
 ## 4. What the live evaluator measures
 
-- Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. This is a useful coverage signal, not a complete semantic-accuracy score.
-- Raw unsupported evidence quotes: non-missing requirement quotes and vague-term quotes that are not present in the request after whitespace normalisation.
+- Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. The matcher considers both the model item label and its evidence quote; review the stored model output for all misses. This is a useful coverage signal, not a complete semantic-accuracy score.
+- Expected vague-term match rate: share of annotated source terms that appear in the model's `vagueTerms[].term` output. This measures term surfacing separately from evidence-quote validity.
+- Unsupported requirement quotes and unsupported vague-term quotes: each is counted separately, with a combined raw unsupported-evidence total for quick review.
+- Model-output diagnostics: JSON reports retain the extracted requirements, vague terms and client questions for synthetic fixtures so reviewers can inspect why a benchmark finding matched or missed.
 - Forbidden Confirmed findings: explicitly disallowed or unrequested capabilities that were incorrectly marked Confirmed, based on each case's negative checks.
 - Latency: per-request elapsed time, average and P95.
 - Failure rate: requests that time out, fail at the provider or return malformed structured output.
@@ -70,6 +72,7 @@ These are internal targets for the MVP, not official hackathon judging threshold
 | Unsupported claims remaining Confirmed after verification | 0 |
 | Forbidden capabilities marked Confirmed | 0 |
 | Curated expected finding match rate | At least 85% initially; inspect every miss |
+| Curated expected vague-term match rate | At least 85% initially; inspect every miss |
 | Successful provider requests in a full run | 20/20 |
 | Unhandled application errors in normal acceptance paths | 0 |
 | P95 analysis latency | Record baseline first; target under 30 seconds where provider service allows |
