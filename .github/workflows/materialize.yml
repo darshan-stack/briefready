@@ -1,0 +1,67 @@
+name: Materialize BriefReady source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "source-bundle.part-*"
+
+permissions:
+  contents: write
+
+jobs:
+  materialize-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reconstruct and expand application source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat source-bundle.part-* | base64 --decode > source-bundle.tar.xz
+          tar -tJf source-bundle.tar.xz
+          tar -xJf source-bundle.tar.xz -C .
+          rm -f source-bundle.tar.xz source-bundle.part-*
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Build BriefReady production application"
+          git push origin HEAD:main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and create lockfile
+        run: npm install --no-audit --no-fund
+
+      - name: Commit npm lockfile
+        run: |
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add npm lockfile"
+            git push origin HEAD:main
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+        env:
+          OPENAI_API_KEY: ci-placeholder
+          OPENAI_MODEL: gpt-5.5
+          UPSTASH_REDIS_REST_URL: https://example.upstash.io
+          UPSTASH_REDIS_REST_TOKEN: ci-placeholder
+          NEXT_PUBLIC_SITE_URL: https://briefready.example
