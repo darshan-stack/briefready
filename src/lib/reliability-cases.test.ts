@@ -3,8 +3,73 @@ import { ExtractionSchema } from "./analysis-schema";
 import { buildBriefMarkdown } from "./brief";
 import { quoteExistsInSource, verifyExtraction } from "./evidence";
 import reliabilityCases from "../../test-data/reliability-cases.json";
+import analysisContract from "./analysis-contract.json";
+import { expectationResults, quoteExists } from "../../scripts/reliability-matching.mjs";
 
 describe("BriefReady reliability evaluation dataset", () => {
+  it("matches a broad page-list label only when its evidence contains the curated multi-word source phrase", () => {
+    const testCase = {
+      sourceRequest: "Build a site with Home, Menu and Contact pages.",
+      expectedFindings: [{
+        label: "Menu page",
+        status: "confirmed" as const,
+        evidenceQuote: "Home, Menu and Contact pages",
+        matchAny: ["menu page"]
+      }]
+    };
+    const results = expectationResults(testCase, [{
+      item: "Required pages / site structure",
+      status: "confirmed",
+      evidenceQuote: "Home, Menu and Contact pages"
+    }]);
+
+    expect(results[0]).toMatchObject({
+      matched: true,
+      matchedBy: "source_quote",
+      labelMatched: false,
+      evidenceMatched: true
+    });
+  });
+
+  it("does not let a generic one-word quote create an unrelated benchmark match", () => {
+    const testCase = {
+      sourceRequest: "Build a modern website.",
+      expectedFindings: [{
+        label: "Visual direction",
+        status: "unclear" as const,
+        evidenceQuote: "modern",
+        matchAny: ["visual direction", "design direction"]
+      }]
+    };
+    const results = expectationResults(testCase, [{
+      item: "Website",
+      status: "confirmed",
+      evidenceQuote: "Build a modern website"
+    }]);
+
+    expect(results[0].matched).toBe(false);
+    expect(results[0].matchedBy).toBe("none");
+  });
+
+  it("uses the production evidence matching rule: exact case with whitespace normalization only", () => {
+    expect(quoteExists("Build a  Website", "Build a Website")).toBe(true);
+    expect(quoteExists("Build a Website", "Build a website")).toBe(false);
+  });
+
+  it("shares one production prompt and strict JSON schema with the live evaluator", () => {
+    expect(analysisContract.name).toBe("briefready_requirement_extraction");
+    expect(analysisContract.systemPrompt).toContain("Extract distinct, independently testable requirements as separate items.");
+    expect(analysisContract.systemPrompt).toContain("A mobile app is not a website");
+    expect(analysisContract.schema.additionalProperties).toBe(false);
+    expect(analysisContract.schema.properties.requirements.maxItems).toBe(35);
+    expect(analysisContract.schema.properties.requirements.items.properties.item.maxLength).toBe(80);
+    expect(analysisContract.schema.properties.requirements.items.properties.status.enum).toEqual([
+      "confirmed", "unclear", "missing"
+    ]);
+    expect(analysisContract.schema.properties.vagueTerms.maxItems).toBe(15);
+    expect(analysisContract.schema.properties.questions.maxItems).toBe(12);
+  });
+
   it("contains 20 distinct, labelled synthetic scenarios", () => {
     expect(reliabilityCases).toHaveLength(20);
     expect(new Set(reliabilityCases.map((testCase) => testCase.id)).size).toBe(20);
@@ -18,6 +83,21 @@ describe("BriefReady reliability evaluation dataset", () => {
         status: "unclear",
         evidenceQuote: "quickly",
         reason: "The wording is vague."
+      }],
+      vagueTerms: [],
+      questions: []
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("rejects concise labels that exceed the eight-word limit", () => {
+    const parsed = ExtractionSchema.safeParse({
+      requirements: [{
+        item: "one two three four five six seven eight nine",
+        category: "feature",
+        status: "confirmed",
+        evidenceQuote: "Add a search feature",
+        reason: "The client explicitly asked for search."
       }],
       vagueTerms: [],
       questions: []
