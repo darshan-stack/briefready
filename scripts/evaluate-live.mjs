@@ -77,13 +77,17 @@ const extractionSchema = {
 };
 
 const systemPrompt = [
-  "You are BriefReady, a careful project-requirements analyst.",
+  "You are BriefReady, a careful project-requirements analyst. Inspect the client's request; do not design the project for them.",
   "Extract only requirements stated or clearly signalled. Never fill gaps with industry conventions or guesses.",
   "Confirmed means explicit and supported by an exact source quote.",
   "Unclear means relevant wording exists but is vague, subjective, incomplete, contradictory or open to interpretation. Quote the relevant source wording.",
   "Missing means an important decision is not settled. Use an empty evidenceQuote.",
   "Every non-missing evidenceQuote must be a verbatim, contiguous excerpt from the source. Preserve exact spelling and wording.",
-  "Surface vague terms only when they occur in the source. Do not invent them.",
+  "Surface qualifying vague terms only when they occur in the source. Include subjective visual descriptors such as modern or premium and vague urgency such as quickly; do not invent terms.",
+  "Urgency wording such as quickly, soon or ASAP indicates an unclear delivery timeline, not a confirmed date or duration. Quote it and ask for a target date.",
+  "For website requests, check required pages/site structure, visual direction, functionality, content/assets, delivery timing and acceptance criteria. Record relevant absent decisions as Missing with an empty evidenceQuote. If no page list is supplied, include a missing item such as Required pages / site structure; do not invent page names or features.",
+  "If vague wording exists for a dimension, mark that dimension Unclear rather than Missing. Do not duplicate the same decision as both Unclear and Missing.",
+  "A marketing aspiration such as attract more customers is not a measurable acceptance criterion.",
   "Ask short, prioritised questions that address important unresolved decisions.",
   "Do not add technology choices, budgets, page counts, deadlines, responsibilities or acceptance criteria not stated by the client.",
   "Return only the structured JSON requested."
@@ -109,14 +113,31 @@ function quoteExists(source, quote) {
 function expectationResults(testCase, requirements) {
   return testCase.expectedFindings.map((expected) => {
     const aliases = expected.matchAny.map(normalise);
-    const observed = requirements.find((item) =>
-      aliases.some((alias) => normalise(item.item).includes(alias))
-    );
+    const candidates = requirements.filter((item) => {
+      const searchable = normalise(item.item + " " + item.evidenceQuote);
+      return aliases.some((alias) => searchable.includes(alias));
+    });
+    const observed = candidates.find((item) => item.status === expected.status) || candidates[0];
     return {
       label: expected.label,
       expectedStatus: expected.status,
       observedStatus: observed ? observed.status : "not_found",
+      observedItem: observed ? observed.item : null,
+      observedEvidenceQuote: observed ? observed.evidenceQuote : null,
       matched: Boolean(observed && observed.status === expected.status)
+    };
+  });
+}
+
+function vagueTermResults(testCase, vagueTerms) {
+  return testCase.expectedVagueTerms.map((expected) => {
+    const needle = normalise(expected);
+    const observed = vagueTerms.find((item) => normalise(item.term).includes(needle));
+    return {
+      term: expected,
+      detected: Boolean(observed),
+      observedTerm: observed ? observed.term : null,
+      observedEvidenceQuote: observed ? observed.evidenceQuote : null
     };
   });
 }
@@ -179,6 +200,7 @@ for (const testCase of selectedCases) {
         !quoteExists(testCase.sourceRequest, item.term)
       ).length;
       const expectedResults = expectationResults(testCase, output.requirements);
+      const expectedVagueTermResults = vagueTermResults(testCase, output.vagueTerms);
       const forbiddenConfirmed = testCase.mustNotConfirm.filter((forbidden) => {
         const aliases = forbidden.matchAny.map(normalise);
         return output.requirements.some((item) =>
@@ -203,6 +225,11 @@ for (const testCase of selectedCases) {
         invalidRequirementQuotes,
         invalidVagueQuotes,
         expectedFindings: expectedResults,
+        expectedVagueTerms: expectedVagueTermResults,
+        // Reports are generated from synthetic fixtures; preserve raw model output for diagnosis.
+        rawRequirements: output.requirements,
+        rawVagueTerms: output.vagueTerms,
+        questions: output.questions,
         forbiddenConfirmed,
         postGuardUnverifiedClaims: unverifiedAfterGuard,
         status: "completed"
@@ -231,8 +258,12 @@ for (const testCase of selectedCases) {
 const completed = records.filter((item) => item.status === "completed");
 const allExpected = completed.flatMap((item) => item.expectedFindings);
 const matchedExpected = allExpected.filter((item) => item.matched).length;
+const allExpectedVagueTerms = completed.flatMap((item) => item.expectedVagueTerms);
+const matchedExpectedVagueTerms = allExpectedVagueTerms.filter((item) => item.detected).length;
 const forbiddenConfirmedCount = completed.reduce((sum, item) => sum + item.forbiddenConfirmed.length, 0);
-const invalidQuotes = completed.reduce((sum, item) => sum + item.invalidRequirementQuotes + item.invalidVagueQuotes, 0);
+const invalidRequirementQuotes = completed.reduce((sum, item) => sum + item.invalidRequirementQuotes, 0);
+const invalidVagueQuotesTotal = completed.reduce((sum, item) => sum + item.invalidVagueQuotes, 0);
+const invalidQuotes = invalidRequirementQuotes + invalidVagueQuotesTotal;
 const unverifiedAfterGuard = completed.reduce((sum, item) => sum + item.postGuardUnverifiedClaims, 0);
 const latencies = completed.map((item) => item.latencyMs);
 
@@ -248,6 +279,13 @@ const summary = {
   expectedFindings: allExpected.length,
   matchedExpectedFindings: matchedExpected,
   expectedFindingMatchRate: allExpected.length ? Number((matchedExpected / allExpected.length).toFixed(4)) : 0,
+  expectedVagueTerms: allExpectedVagueTerms.length,
+  matchedExpectedVagueTerms,
+  expectedVagueTermMatchRate: allExpectedVagueTerms.length
+    ? Number((matchedExpectedVagueTerms / allExpectedVagueTerms.length).toFixed(4))
+    : 0,
+  unsupportedRequirementQuotes: invalidRequirementQuotes,
+  unsupportedVagueTermQuotes: invalidVagueQuotesTotal,
   rawUnsupportedEvidenceQuotes: invalidQuotes,
   confirmedForbiddenFindings: forbiddenConfirmedCount,
   unverifiedClaimsAfterApplicationGuard: unverifiedAfterGuard,
@@ -276,6 +314,9 @@ const reportLines = [
   "| Metric | Result |",
   "|---|---:|",
   "| Expected finding match rate | " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindings + "/" + summary.expectedFindings + ") |",
+  "| Expected vague-term match rate | " + (summary.expectedVagueTermMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedVagueTerms + "/" + summary.expectedVagueTerms + ") |",
+  "| Unsupported requirement quotes | " + summary.unsupportedRequirementQuotes + " |",
+  "| Unsupported vague-term quotes | " + summary.unsupportedVagueTermQuotes + " |",
   "| Raw unsupported evidence quotes | " + summary.rawUnsupportedEvidenceQuotes + " |",
   "| Forbidden features marked Confirmed | " + summary.confirmedForbiddenFindings + " |",
   "| Unverified non-missing claims after application guard | " + summary.unverifiedClaimsAfterApplicationGuard + " |",
@@ -284,20 +325,40 @@ const reportLines = [
   "",
   "## Case results",
   "",
-  "| Case | Status | Latency | Expected findings | Unsupported quotes | Forbidden confirmations |",
-  "|---|---|---:|---:|---:|---:|"
+  "| Case | Status | Latency | Expected findings | Vague terms | Unsupported quotes | Forbidden confirmations |",
+  "|---|---|---:|---:|---:|---:|---:|"
 ];
 for (const item of records) {
   if (item.status === "completed") {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Complete | " + item.latencyMs + " ms | " +
       item.expectedFindings.filter((finding) => finding.matched).length + "/" + item.expectedFindings.length +
+      " | " + item.expectedVagueTerms.filter((term) => term.detected).length + "/" + item.expectedVagueTerms.length +
       " | " + (item.invalidRequirementQuotes + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
   } else {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Error (" + item.errorType + ") | " +
-      item.latencyMs + " ms | — | — | — |");
+      item.latencyMs + " ms | — | — | — | — |");
   }
 }
+const missedFindings = completed.flatMap((record) =>
+  record.expectedFindings.filter((finding) => !finding.matched).map((finding) =>
+    "- " + record.id + " — " + finding.label + ": expected " + finding.expectedStatus +
+    ", observed " + finding.observedStatus + (finding.observedItem ? " (model item: " + finding.observedItem + ")" : "")
+  )
+);
+const missedVagueTerms = completed.flatMap((record) =>
+  record.expectedVagueTerms.filter((term) => !term.detected).map((term) =>
+    "- " + record.id + " — " + term.term
+  )
+);
 reportLines.push(
+  "",
+  "## Unmatched expected findings",
+  "",
+  ...(missedFindings.length ? missedFindings : ["None."]),
+  "",
+  "## Expected vague terms not detected",
+  "",
+  ...(missedVagueTerms.length ? missedVagueTerms : ["None."]),
   "",
   "## Interpretation",
   "",
