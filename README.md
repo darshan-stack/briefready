@@ -9,6 +9,7 @@ BriefReady helps freelancers, developers, designers and small teams clarify a pr
 - **Evidence before confidence.** A requirement is only confirmed when its supporting quote is present in the original request.
 - **No invented scope.** Unresolved fields stay labelled as items to confirm.
 - **Human control.** Users review, edit and copy the result before sharing it.
+- **Client-ready communication.** AI can turn unresolved items into editable email or WhatsApp drafts; it never sends messages.
 - **Privacy by default.** Analysis requests are not stored by the application. Saved history is optional and requires sign-in.
 - **One focused workflow.** No email, chat or project-management integrations are needed for the core product.
 
@@ -104,5 +105,5 @@ The visual system follows the requested editorial direction and Impeccable skill
 
 - User authentication and saved history require a separately configured Supabase project.
 - Email verification and password reset delivery depend on Supabase Auth email configuration.
-- The app does not send client questions automatically; users copy them and send through their existing channel.
+- The app does not send client questions or reply drafts automatically; users review, edit, copy and send them through their existing channel.
 - Live model scores must be interpreted with human review; expected finding annotations are a curated benchmark rather than proof of general accuracy.
