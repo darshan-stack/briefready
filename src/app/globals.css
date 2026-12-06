@@ -280,3 +280,26 @@ h1, h2, h3, blockquote { font-family: var(--serif); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* AI client reply composer */
+.reply-composer { margin-top: 28px; padding: 22px; border: 1px solid var(--line); background: var(--surface-soft); }
+.reply-composer-heading { display: flex; justify-content: space-between; align-items: start; gap: 18px; }
+.reply-composer-heading .eyebrow { display: block; margin-bottom: 7px; }
+.reply-composer-heading h4 { max-width: 430px; margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.2; font-weight: 600; }
+.reply-composer-heading p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.reply-composer-icon { width: 39px; height: 39px; display: grid; flex: 0 0 39px; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--forest); background: white; }
+.reply-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.reply-control, .reply-field { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.reply-control select, .reply-field input, .reply-field textarea { min-width: 140px; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink); background: white; font: inherit; font-weight: 400; }
+.reply-control select:focus, .reply-field input:focus, .reply-field textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(36,91,74,.13); }
+.reply-result { margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--line-strong); }
+.reply-field { margin-bottom: 13px; }
+.reply-field input, .reply-field textarea { width: 100%; font-size: 12px; line-height: 1.7; }
+.reply-field textarea { resize: vertical; min-height: 150px; }
+@media (max-width: 640px) {
+  .reply-composer { padding: 17px 14px; }
+  .reply-composer-heading h4 { font-size: 21px; }
+  .reply-controls { align-items: stretch; flex-direction: column; }
+  .reply-control select, .reply-controls .primary-button { width: 100%; }
+}
