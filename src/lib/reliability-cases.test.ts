@@ -4,8 +4,58 @@ import { buildBriefMarkdown } from "./brief";
 import { quoteExistsInSource, verifyExtraction } from "./evidence";
 import reliabilityCases from "../../test-data/reliability-cases.json";
 import analysisContract from "./analysis-contract.json";
+import { expectationResults, quoteExists } from "../../scripts/reliability-matching.mjs";
 
 describe("BriefReady reliability evaluation dataset", () => {
+  it("matches a broad page-list label only when its evidence contains the curated multi-word source phrase", () => {
+    const testCase = {
+      sourceRequest: "Build a site with Home, Menu and Contact pages.",
+      expectedFindings: [{
+        label: "Menu page",
+        status: "confirmed" as const,
+        evidenceQuote: "Home, Menu and Contact pages",
+        matchAny: ["menu page"]
+      }]
+    };
+    const results = expectationResults(testCase, [{
+      item: "Required pages / site structure",
+      status: "confirmed",
+      evidenceQuote: "Home, Menu and Contact pages"
+    }]);
+
+    expect(results[0]).toMatchObject({
+      matched: true,
+      matchedBy: "source_quote",
+      labelMatched: false,
+      evidenceMatched: true
+    });
+  });
+
+  it("does not let a generic one-word quote create an unrelated benchmark match", () => {
+    const testCase = {
+      sourceRequest: "Build a modern website.",
+      expectedFindings: [{
+        label: "Visual direction",
+        status: "unclear" as const,
+        evidenceQuote: "modern",
+        matchAny: ["visual direction", "design direction"]
+      }]
+    };
+    const results = expectationResults(testCase, [{
+      item: "Website",
+      status: "confirmed",
+      evidenceQuote: "Build a modern website"
+    }]);
+
+    expect(results[0].matched).toBe(false);
+    expect(results[0].matchedBy).toBe("none");
+  });
+
+  it("uses the production evidence matching rule: exact case with whitespace normalization only", () => {
+    expect(quoteExists("Build a  Website", "Build a Website")).toBe(true);
+    expect(quoteExists("Build a Website", "Build a website")).toBe(false);
+  });
+
   it("shares one production prompt and strict JSON schema with the live evaluator", () => {
     expect(analysisContract.name).toBe("briefready_requirement_extraction");
     expect(analysisContract.systemPrompt).toContain("Extract distinct, independently testable requirements as separate items.");
