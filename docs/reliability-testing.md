@@ -54,6 +54,8 @@ Do not paste API keys into source files, GitHub issues, chat messages, or shell 
 - Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. The matcher considers the model item label only, not its evidence quote, to avoid matching unrelated findings based on shared wording. Review stored model output for all misses. This is a useful coverage signal, not a complete semantic-accuracy score.
 - Expected vague-term match rate: share of annotated source terms that appear in the model's `vagueTerms[].term` output. This measures term surfacing separately from evidence-quote validity.
 - Unsupported requirement quotes and unsupported vague-term quotes: each is counted separately, with a combined raw unsupported-evidence total for quick review.
+- Missing-item evidence violations: a Missing requirement must have an empty evidenceQuote; a non-empty quote is reported even when the quoted text exists in the source.
+- Requirement-label validity: the evaluator rejects labels longer than 80 characters or eight words, preventing instruction-like sentences from satisfying a benchmark concept.
 - Model-output diagnostics: JSON reports retain the extracted requirements, vague terms and client questions for synthetic fixtures so reviewers can inspect why a benchmark finding matched or missed.
 - Forbidden Confirmed findings: explicitly disallowed or unrequested capabilities that were incorrectly marked Confirmed, based on each case's negative checks.
 - Latency: per-request elapsed time, average and P95.
@@ -70,6 +72,8 @@ These are internal targets for the MVP, not official hackathon judging threshold
 |---|---:|
 | Confirmed / Unclear quotes after application verification | 100% source-valid |
 | Unsupported claims remaining Confirmed after verification | 0 |
+| Missing items carrying source evidence quotes | 0 |
+| Invalid / instruction-like requirement labels | 0 |
 | Forbidden capabilities marked Confirmed | 0 |
 | Curated expected finding match rate | At least 85% initially; inspect every miss |
 | Curated expected vague-term match rate | At least 85% initially; inspect every miss |

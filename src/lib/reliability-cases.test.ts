@@ -10,6 +10,38 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(new Set(reliabilityCases.map((testCase) => testCase.id)).size).toBe(20);
   });
 
+  it("rejects overlong requirement labels", () => {
+    const parsed = ExtractionSchema.safeParse({
+      requirements: [{
+        item: "This is an instruction-like sentence rather than a concise requirement label that repeats prompt instructions",
+        category: "deadline",
+        status: "unclear",
+        evidenceQuote: "quickly",
+        reason: "The wording is vague."
+      }],
+      vagueTerms: [],
+      questions: []
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("clears any source quote attached to a Missing requirement", () => {
+    const extraction = ExtractionSchema.parse({
+      requirements: [{
+        item: "Required pages / site structure",
+        category: "deliverable",
+        status: "missing",
+        evidenceQuote: "Build a website",
+        reason: "The page list is not provided."
+      }],
+      vagueTerms: [],
+      questions: []
+    });
+    const verified = verifyExtraction("Build a website", extraction);
+    expect(verified.requirements[0].status).toBe("missing");
+    expect(verified.requirements[0].evidenceQuote).toBe("");
+  });
+
   it("covers vague website timing and an omitted page list as distinct regression findings", () => {
     const testCase = reliabilityCases.find((item) => item.id === "BR-02");
     expect(testCase).toBeDefined();
