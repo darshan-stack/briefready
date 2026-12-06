@@ -119,7 +119,7 @@ function expectationResults(testCase, requirements) {
     // the Website quote must not make it a Visual Direction requirement.
     const candidates = requirements.filter((item) => {
       const label = normalise(item.item);
-      const wordCount = label ? label.split(/\\s+/).length : 0;
+      const wordCount = label ? label.split(/\s+/).length : 0;
       if (label.length > 80 || wordCount > 8) return false;
       return aliases.some((alias) =>
         label === alias ||
@@ -211,7 +211,7 @@ for (const testCase of selectedCases) {
       ).length;
       const invalidRequirementLabels = output.requirements.filter((item) => {
         const label = String(item.item || "").trim();
-        return label.length < 2 || label.length > 80 || label.split(/\\s+/).length > 8;
+        return label.length < 2 || label.length > 80 || label.split(/\s+/).length > 8;
       }).length;
       const invalidVagueQuotes = output.vagueTerms.filter((item) =>
         !quoteExists(testCase.sourceRequest, item.evidenceQuote) ||
@@ -354,7 +354,7 @@ const reportLines = [
   "",
   "## Case results",
   "",
-  "| Case | Status | Latency | Expected findings | Vague terms | Unsupported quotes | Forbidden confirmations |",
+  "| Case | Status | Latency | Expected findings | Vague terms | Evidence / label violations | Forbidden confirmations |",
   "|---|---|---:|---:|---:|---:|---:|"
 ];
 for (const item of records) {
@@ -362,7 +362,7 @@ for (const item of records) {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Complete | " + item.latencyMs + " ms | " +
       item.expectedFindings.filter((finding) => finding.matched).length + "/" + item.expectedFindings.length +
       " | " + item.expectedVagueTerms.filter((term) => term.detected).length + "/" + item.expectedVagueTerms.length +
-      " | " + (item.invalidRequirementQuotes + item.missingEvidenceQuoteViolations + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
+      " | " + (item.invalidRequirementQuotes + item.missingEvidenceQuoteViolations + item.invalidRequirementLabels + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
   } else {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Error (" + item.errorType + ") | " +
       item.latencyMs + " ms | — | — | — | — |");
@@ -393,6 +393,8 @@ reportLines.push(
   "",
   "- This report measures model output against curated expected findings; it does not replace human review.",
   "- Raw unsupported quotes should be downgraded by BriefReady's deterministic server-side evidence guard.",
+  "- Missing requirements must have empty evidenceQuote values; non-empty raw quotes are counted as contract violations even when the quote text exists in the source.",
+  "- Requirement labels must remain concise titles; instruction-like or sentence-length labels are counted as contract violations.",
   "- A 100% post-guard evidence result is a code-path safety check, not proof that model classifications are semantically correct.",
   "- Review every unmatched expected finding and every forbidden confirmation before using this report as submission evidence.",
   "- The test requests are synthetic. Do not add confidential client data to the evaluation dataset."
