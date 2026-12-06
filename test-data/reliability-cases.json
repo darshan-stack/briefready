@@ -85,10 +85,9 @@
         "status": "unclear",
         "evidenceQuote": "modern",
         "matchAny": [
-          "visual",
-          "design",
-          "modern",
-          "style"
+          "visual direction",
+          "design direction",
+          "visual style"
         ]
       },
       {
@@ -96,10 +95,9 @@
         "status": "unclear",
         "evidenceQuote": "quickly",
         "matchAny": [
-          "deadline",
-          "delivery",
-          "timeline",
-          "quickly"
+          "delivery timeline",
+          "delivery date",
+          "deadline"
         ]
       },
       {
@@ -107,9 +105,9 @@
         "status": "missing",
         "evidenceQuote": "",
         "matchAny": [
-          "page",
-          "pages",
-          "site structure"
+          "required pages",
+          "site structure",
+          "page list"
         ]
       }
     ],
