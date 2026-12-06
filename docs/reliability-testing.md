@@ -28,7 +28,7 @@ These are the checks wired into the GitHub Actions pipeline.
 
 ## 3. Run live AI evaluation
 
-Use synthetic fixtures only. The script sends each fixture directly to BazaarLink, records model-output metadata and scoring results, and writes timestamped JSON and Markdown reports under artifacts/. It does not store API credentials or print the key.
+Use synthetic fixtures only. Production and the live evaluator load the same system prompt and strict JSON Schema from `src/lib/analysis-contract.json`. The application additionally validates the returned object with `ExtractionSchema` and applies the deterministic evidence guard. The evaluator sends each fixture directly to BazaarLink, records model-output metadata and scoring results, and writes timestamped JSON and Markdown reports under artifacts/. It does not store API credentials or print the key.
 
 Linux / macOS:
 
@@ -51,11 +51,12 @@ Do not paste API keys into source files, GitHub issues, chat messages, or shell 
 
 ## 4. What the live evaluator measures
 
-- Expected finding match rate: share of manually annotated findings whose topic and status were observed in model output. The matcher considers the model item label only, not its evidence quote, to avoid matching unrelated findings based on shared wording. Review stored model output for all misses. This is a useful coverage signal, not a complete semantic-accuracy score.
+- Evidence-backed expected finding coverage: share of curated findings whose expected status is present with either a concise matching item label or the exact curated source phrase inside a model evidence quote. The report also records label-only and expected-quote matches separately. Missing expectations have no source quote and therefore require a label match.
+- A quote match measures source-span coverage, not full semantic correctness. Review the item label, category, status and meaning for every result, including quote-based matches. The coverage score is a better diagnostic than label-only matching, but it is not a complete semantic-accuracy score.
 - Expected vague-term match rate: share of annotated source terms that appear in the model's `vagueTerms[].term` output. This measures term surfacing separately from evidence-quote validity.
 - Unsupported requirement quotes and unsupported vague-term quotes: each is counted separately, with a combined raw unsupported-evidence total for quick review.
 - Missing-item evidence violations: a Missing requirement must have an empty evidenceQuote; a non-empty quote is reported even when the quoted text exists in the source.
-- Requirement-label validity: the evaluator rejects labels longer than 80 characters or eight words, preventing instruction-like sentences from satisfying a benchmark concept.
+- Requirement-label validity: production Zod validation and the live evaluator reject labels longer than 80 characters or eight words, preventing instruction-like sentences from reaching users or satisfying a label match.
 - Model-output diagnostics: JSON reports retain the extracted requirements, vague terms and client questions for synthetic fixtures so reviewers can inspect why a benchmark finding matched or missed.
 - Forbidden Confirmed findings: explicitly disallowed or unrequested capabilities that were incorrectly marked Confirmed, based on each case's negative checks.
 - Latency: per-request elapsed time, average and P95.
