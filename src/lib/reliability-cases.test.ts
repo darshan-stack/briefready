@@ -3,8 +3,23 @@ import { ExtractionSchema } from "./analysis-schema";
 import { buildBriefMarkdown } from "./brief";
 import { quoteExistsInSource, verifyExtraction } from "./evidence";
 import reliabilityCases from "../../test-data/reliability-cases.json";
+import analysisContract from "./analysis-contract.json";
 
 describe("BriefReady reliability evaluation dataset", () => {
+  it("shares one production prompt and strict JSON schema with the live evaluator", () => {
+    expect(analysisContract.name).toBe("briefready_requirement_extraction");
+    expect(analysisContract.systemPrompt).toContain("Extract distinct, independently testable requirements as separate items.");
+    expect(analysisContract.systemPrompt).toContain("A mobile app is not a website");
+    expect(analysisContract.schema.additionalProperties).toBe(false);
+    expect(analysisContract.schema.properties.requirements.maxItems).toBe(35);
+    expect(analysisContract.schema.properties.requirements.items.properties.item.maxLength).toBe(80);
+    expect(analysisContract.schema.properties.requirements.items.properties.status.enum).toEqual([
+      "confirmed", "unclear", "missing"
+    ]);
+    expect(analysisContract.schema.properties.vagueTerms.maxItems).toBe(15);
+    expect(analysisContract.schema.properties.questions.maxItems).toBe(12);
+  });
+
   it("contains 20 distinct, labelled synthetic scenarios", () => {
     expect(reliabilityCases).toHaveLength(20);
     expect(new Set(reliabilityCases.map((testCase) => testCase.id)).size).toBe(20);
