@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowDownToLine, Clipboard, Trash2 } from "lucide-react";
 
@@ -49,7 +50,7 @@ export default function BriefList({ initialBriefs }: { initialBriefs: SavedBrief
       {error && <p className="banner error" role="alert">{error}</p>}
       {message && <p className="banner success" role="status">{message}</p>}
       {briefs.length === 0 ? (
-        <div className="empty-history"><h2>Your first brief starts with a request.</h2><p>Analyse a client message, review the evidence and save the draft when you are ready.</p><a href="/" className="primary-button">Create a brief</a></div>
+        <div className="empty-history"><h2>Your first brief starts with a request.</h2><p>Analyse a client message, review the evidence and save the draft when you are ready.</p><Link href="/" className="primary-button">Create a brief</Link></div>
       ) : (
         <div className="history-list">
           {briefs.map((brief) => (
