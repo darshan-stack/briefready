@@ -25,6 +25,9 @@ jobs:
           cat source-bundle.part-* | base64 --decode > source-bundle.tar.xz
           tar -tJf source-bundle.tar.xz
           tar -xJf source-bundle.tar.xz -C .
+          # The GitHub App token is allowed to write source files, but not new
+          # workflow files. Keep the pre-existing bootstrap workflow untouched.
+          rm -f .github/workflows/ci.yml
           rm -f source-bundle.tar.xz source-bundle.part-*
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -35,7 +38,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies and create lockfile
         run: npm install --no-audit --no-fund
