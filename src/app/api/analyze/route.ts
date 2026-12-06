@@ -25,7 +25,11 @@ Rules:
 6. Surface vague terms such as modern, simple, user-friendly, quick, ASAP, affordable or similar only when they occur in the source text. Never invent a vague term.
 7. Ask a short, prioritised set of practical questions that would reduce the most important uncertainty before work begins. Do not ask questions that are already answered.
 8. Keep item names concise and neutral. Do not add technology choices, budgets, page counts, deadlines, responsibilities or acceptance criteria that the client did not state.
-9. Return only the structured extraction requested by the schema. The application independently verifies quotes and will remove unverified claims from the confirmed scope.`;
+9. Do a deliverable-specific completeness sweep after extracting explicit requirements. For a website request, check whether the required pages/site structure, visual direction, functionality, content/assets, delivery timing and acceptance criteria are specified. If a relevant decision is absent, include it as MISSING with an empty evidenceQuote. In particular, when a website is requested but no pages are listed, include a concise missing item such as "Required pages / site structure". Do not invent page names or features.
+10. Treat urgency wording such as "quickly", "soon" or "ASAP" as an UNCLEAR delivery timeline, quoting the exact wording. It is not a confirmed date or duration. Do not silently ignore this signal.
+11. Treat subjective visual wording such as "modern", "premium" or similar as UNCLEAR visual direction and surface each qualifying source term in vagueTerms. Do not invent vague terms. A marketing aspiration such as "attract more customers" is not a measurable acceptance criterion.
+12. Do not duplicate one decision as both UNCLEAR and MISSING. If the request contains vague wording for a dimension, mark that dimension UNCLEAR; use MISSING for distinct decisions that the request does not address.
+13. Return only the structured extraction requested by the schema. The application independently verifies quotes and will remove unverified claims from the confirmed scope.`;
 
 function jsonError(message: string, status: number, headers?: HeadersInit) {
   return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store", ...headers } });
