@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectationResults, normalise, quoteExists, vagueTermExpectationResults } from "./reliability-matching.mjs";
+import { countMissingEvidenceQuoteViolations, expectationResults, normalise, quoteExists, vagueTermExpectationResults } from "./reliability-matching.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
@@ -96,9 +96,7 @@ for (const testCase of selectedCases) {
       const invalidRequirementQuotes = output.requirements.filter((item) =>
         item.status !== "missing" && !quoteExists(testCase.sourceRequest, item.evidenceQuote)
       ).length;
-      const missingEvidenceQuoteViolations = output.requirements.filter((item) =>
-        item.status === "missing" && String(item.evidenceQuote || "").trim().length > 0
-      ).length;
+      const missingEvidenceQuoteViolations = countMissingEvidenceQuoteViolations(output.requirements);
       const invalidRequirementLabels = output.requirements.filter((item) => {
         const label = String(item.item || "").trim();
         return label.length < 2 || label.length > 80 || label.split(/\s+/).length > 8;

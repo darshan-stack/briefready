@@ -4,7 +4,7 @@ import { buildBriefMarkdown } from "./brief";
 import { quoteExistsInSource, verifyExtraction } from "./evidence";
 import reliabilityCases from "../../test-data/reliability-cases.json";
 import analysisContract from "./analysis-contract.json";
-import { expectationResults, quoteExists, vagueTermExpectationResults } from "../../scripts/reliability-matching.mjs";
+import { countMissingEvidenceQuoteViolations, expectationResults, quoteExists, vagueTermExpectationResults } from "../../scripts/reliability-matching.mjs";
 
 describe("BriefReady reliability evaluation dataset", () => {
   it("matches a broad page-list label only when its evidence contains the curated multi-word source phrase", () => {
@@ -29,6 +29,45 @@ describe("BriefReady reliability evaluation dataset", () => {
       labelMatched: false,
       evidenceMatched: true
     });
+  });
+
+  it("keeps language support separate from the language-switcher requirement in BR-17", () => {
+    const testCase = reliabilityCases.find((item) => item.id === "BR-17") as Parameters<typeof expectationResults>[0] | undefined;
+    expect(testCase).toBeDefined();
+
+    const switcherOnly = expectationResults(testCase!, [{
+      item: "Language Switching in Top Nav",
+      status: "confirmed",
+      evidenceQuote: "switch languages from the top navigation"
+    }]);
+
+    expect(switcherOnly[0]).toMatchObject({
+      matched: false,
+      labelMatched: false,
+      evidenceMatched: false
+    });
+    expect(switcherOnly[1]).toMatchObject({
+      matched: true,
+      labelMatched: true,
+      observedItem: "Language Switching in Top Nav"
+    });
+
+    const bilingualSupport = expectationResults(testCase!, [{
+      item: "Bilingual Support: Marathi and English",
+      status: "confirmed",
+      evidenceQuote: "Build a product website in Marathi and English"
+    }]);
+    expect(bilingualSupport[0]).toMatchObject({
+      matched: true,
+      labelMatched: true
+    });
+  });
+
+  it("counts whitespace-only evidence as a Missing evidence contract violation", () => {
+    expect(countMissingEvidenceQuoteViolations([
+      { item: "Budget", status: "missing", evidenceQuote: "" },
+      { item: "Deadline", status: "missing", evidenceQuote: " " }
+    ])).toBe(1);
   });
 
   it("does not let a generic one-word quote create an unrelated benchmark match", () => {
@@ -128,6 +167,7 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(analysisContract.systemPrompt).toContain("Extract distinct, independently testable requirements as separate items.");
     expect(analysisContract.systemPrompt).toContain("A mobile app is not a website");
     expect(analysisContract.systemPrompt).toContain("Do not create a separate requirement item solely to repeat a vague term");
+    expect(analysisContract.systemPrompt).toContain('Critical output invariant: for every requirement with status "missing", evidenceQuote must be exactly the empty string "".');
     expect(analysisContract.schema.additionalProperties).toBe(false);
     expect(analysisContract.schema.properties.requirements.maxItems).toBe(35);
     expect(analysisContract.schema.properties.requirements.items.properties.item.maxLength).toBe(80);

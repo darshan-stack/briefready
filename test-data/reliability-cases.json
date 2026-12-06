@@ -973,9 +973,10 @@
         "status": "confirmed",
         "evidenceQuote": "in Marathi and English",
         "matchAny": [
-          "marathi",
-          "english",
-          "language"
+          "bilingual support",
+          "marathi and english",
+          "supported languages",
+          "multilingual support"
         ]
       },
       {
@@ -983,9 +984,10 @@
         "status": "confirmed",
         "evidenceQuote": "switch languages from the top navigation",
         "matchAny": [
-          "switch",
+          "language switcher",
+          "language switching",
           "language selector",
-          "navigation"
+          "switch languages"
         ]
       },
       {
@@ -993,9 +995,10 @@
         "status": "confirmed",
         "evidenceQuote": "Marathi text will be supplied by our team",
         "matchAny": [
-          "marathi text",
-          "content",
-          "translation"
+          "marathi text source",
+          "marathi content source",
+          "client-supplied marathi text",
+          "team-supplied marathi text"
         ]
       },
       {
@@ -1003,9 +1006,9 @@
         "status": "unclear",
         "evidenceQuote": "feel natural",
         "matchAny": [
-          "natural",
-          "translation",
-          "tone"
+          "natural translation",
+          "translation quality",
+          "translation tone"
         ]
       }
     ],
