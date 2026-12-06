@@ -33,3 +33,27 @@ export function normalizeWhitespace(value: string): string;
 export function normalise(value: string): string;
 export function quoteExists(source: string, quote: string): boolean;
 export function expectationResults(testCase: ReliabilityCase, requirements: RequirementCandidate[]): FindingMatch[];
+
+
+export interface VagueTermCase {
+  sourceRequest: string;
+  expectedVagueTerms: string[];
+}
+
+export interface VagueTermCandidate {
+  term: string;
+  evidenceQuote: string;
+  whyItNeedsClarification?: string;
+}
+
+export interface VagueTermMatch {
+  term: string;
+  detected: boolean;
+  observedTerm: string | null;
+  observedEvidenceQuote: string | null;
+}
+
+export function vagueTermExpectationResults(
+  testCase: VagueTermCase,
+  vagueTerms: VagueTermCandidate[]
+): VagueTermMatch[];

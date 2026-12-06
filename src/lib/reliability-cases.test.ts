@@ -4,7 +4,7 @@ import { buildBriefMarkdown } from "./brief";
 import { quoteExistsInSource, verifyExtraction } from "./evidence";
 import reliabilityCases from "../../test-data/reliability-cases.json";
 import analysisContract from "./analysis-contract.json";
-import { expectationResults, quoteExists } from "../../scripts/reliability-matching.mjs";
+import { expectationResults, quoteExists, vagueTermExpectationResults } from "../../scripts/reliability-matching.mjs";
 
 describe("BriefReady reliability evaluation dataset", () => {
   it("matches a broad page-list label only when its evidence contains the curated multi-word source phrase", () => {
@@ -56,10 +56,78 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(quoteExists("Build a Website", "Build a website")).toBe(false);
   });
 
+  it("matches a shorter vague-term label only when its evidence contains the full expected phrase", () => {
+    const testCase = {
+      sourceRequest: "We want the translation to feel natural.",
+      expectedVagueTerms: ["feel natural"]
+    };
+    const results = vagueTermExpectationResults(testCase, [{
+      term: "natural",
+      evidenceQuote: "We want the translation to feel natural.",
+      whyItNeedsClarification: "Natural is subjective."
+    }]);
+
+    expect(results[0]).toMatchObject({
+      term: "feel natural",
+      detected: true,
+      observedTerm: "natural"
+    });
+  });
+
+  it("does not match a shorter vague term when its evidence omits the expected phrase", () => {
+    const testCase = {
+      sourceRequest: "We want the translation to feel natural. Use a natural colour palette.",
+      expectedVagueTerms: ["feel natural"]
+    };
+    const results = vagueTermExpectationResults(testCase, [{
+      term: "natural",
+      evidenceQuote: "Use a natural colour palette.",
+      whyItNeedsClarification: "Natural is subjective."
+    }]);
+
+    expect(results[0].detected).toBe(false);
+  });
+
+  it("removes duplicate vague-term requirement echoes but retains the canonical vague-term record", () => {
+    const source = "We want the translation to feel natural.";
+    const extraction = ExtractionSchema.parse({
+      requirements: [
+        {
+          item: "Natural quality for translations",
+          category: "content",
+          status: "unclear",
+          evidenceQuote: source,
+          reason: "Natural is subjective and needs measurable guidance."
+        },
+        {
+          item: "Vague term: 'natural'",
+          category: "content",
+          status: "unclear",
+          evidenceQuote: source,
+          reason: "Subjective descriptor without objective measurement."
+        }
+      ],
+      vagueTerms: [{
+        term: "natural",
+        evidenceQuote: source,
+        whyItNeedsClarification: "The meaning of natural needs clarification."
+      }],
+      questions: []
+    });
+
+    const verified = verifyExtraction(source, extraction);
+    expect(verified.requirements).toHaveLength(1);
+    expect(verified.requirements[0].item).toBe("Natural quality for translations");
+    expect(verified.vagueTerms).toHaveLength(1);
+    expect(verified.vagueTerms[0].term).toBe("natural");
+    expect(verified.evidence.verified).toBe(1);
+  });
+
   it("shares one production prompt and strict JSON schema with the live evaluator", () => {
     expect(analysisContract.name).toBe("briefready_requirement_extraction");
     expect(analysisContract.systemPrompt).toContain("Extract distinct, independently testable requirements as separate items.");
     expect(analysisContract.systemPrompt).toContain("A mobile app is not a website");
+    expect(analysisContract.systemPrompt).toContain("Do not create a separate requirement item solely to repeat a vague term");
     expect(analysisContract.schema.additionalProperties).toBe(false);
     expect(analysisContract.schema.properties.requirements.maxItems).toBe(35);
     expect(analysisContract.schema.properties.requirements.items.properties.item.maxLength).toBe(80);

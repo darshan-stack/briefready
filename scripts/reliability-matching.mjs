@@ -62,3 +62,33 @@ export function expectationResults(testCase, requirements) {
     };
   });
 }
+
+
+// Match a shorter model term only when its evidence contains the complete
+// curated phrase from the source request. This avoids false positives from
+// generic words while accepting "natural" for the expected phrase "feel natural".
+export function vagueTermExpectationResults(testCase, vagueTerms) {
+  return testCase.expectedVagueTerms.map((expected) => {
+    const needle = normalise(expected);
+    const observed = vagueTerms.find((item) => {
+      const term = normalise(item.term);
+      const directMatch = term.includes(needle);
+      const shorterTermMatch =
+        term.length >= 3 &&
+        (` ${needle} `).includes(` ${term} `) &&
+        quoteExists(testCase.sourceRequest, expected) &&
+        quoteExists(item.evidenceQuote, expected);
+
+      return quoteExists(testCase.sourceRequest, item.term) &&
+        quoteExists(testCase.sourceRequest, item.evidenceQuote) &&
+        (directMatch || shorterTermMatch);
+    });
+
+    return {
+      term: expected,
+      detected: Boolean(observed),
+      observedTerm: observed ? observed.term : null,
+      observedEvidenceQuote: observed ? observed.evidenceQuote : null
+    };
+  });
+}
