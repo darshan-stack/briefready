@@ -12,6 +12,11 @@ export function quoteExists(source, quote) {
   return needle.length > 0 && normalizeWhitespace(source).includes(needle);
 }
 
+/** Count Missing items whose evidenceQuote is not exactly the empty string. */
+export function countMissingEvidenceQuoteViolations(requirements) {
+  return requirements.filter((item) => item.status === "missing" && item.evidenceQuote !== "").length;
+}
+
 export function expectationResults(testCase, requirements) {
   return testCase.expectedFindings.map((expected) => {
     const aliases = expected.matchAny.map(normalise);
