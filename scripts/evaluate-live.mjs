@@ -27,72 +27,7 @@ if (selectedCases.length === 0) {
   process.exit(2);
 }
 
-const extractionSchema = {
-  type: "object",
-  additionalProperties: false,
-  required: ["requirements", "vagueTerms", "questions"],
-  properties: {
-    requirements: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["item", "category", "status", "evidenceQuote", "reason"],
-        properties: {
-          item: { type: "string", minLength: 2, maxLength: 80 },
-          category: { type: "string", enum: ["deliverable", "feature", "constraint", "deadline", "responsibility", "content", "acceptance_criteria", "other"] },
-          status: { type: "string", enum: ["confirmed", "unclear", "missing"] },
-          evidenceQuote: { type: "string" },
-          reason: { type: "string" }
-        }
-      }
-    },
-    vagueTerms: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["term", "evidenceQuote", "whyItNeedsClarification"],
-        properties: {
-          term: { type: "string" },
-          evidenceQuote: { type: "string" },
-          whyItNeedsClarification: { type: "string" }
-        }
-      }
-    },
-    questions: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["question", "priority", "topic"],
-        properties: {
-          question: { type: "string" },
-          priority: { type: "string", enum: ["high", "medium", "low"] },
-          topic: { type: "string" }
-        }
-      }
-    }
-  }
-};
-
-const systemPrompt = [
-  "You are BriefReady, a careful project-requirements analyst. Inspect the client's request; do not design the project for them.",
-  "Extract only requirements stated or clearly signalled. Never fill gaps with industry conventions or guesses.",
-  "Confirmed means explicit and supported by an exact source quote.",
-  "Unclear means relevant wording exists but is vague, subjective, incomplete, contradictory or open to interpretation. Quote the relevant source wording.",
-  "Missing means an important decision is not settled. Use an empty evidenceQuote.",
-  "Every non-missing evidenceQuote must be a verbatim, contiguous excerpt from the source. Preserve exact spelling and wording.",
-  "Surface qualifying vague terms only when they occur in the source. Include subjective visual descriptors such as modern or premium and vague urgency such as quickly; do not invent terms.",
-  "When the source uses a subjective visual descriptor such as modern or premium, add a distinct requirement named Visual Direction with status unclear and an exact source quote. Do not represent it only as a vague term or merge it into the Website deliverable.",
-  "Urgency wording such as quickly, soon or ASAP indicates an unclear delivery timeline, not a confirmed date or duration. Quote it and ask for a target date.",
-  "For website requests, check required pages/site structure, visual direction, functionality, content/assets, delivery timing and acceptance criteria. Record relevant absent decisions as Missing with an empty evidenceQuote. If no page list is supplied, include a missing item such as Required pages / site structure; do not invent page names or features.",
-  "If vague wording exists for a dimension, mark that dimension Unclear rather than Missing. Do not duplicate the same decision as both Unclear and Missing.",
-  "A marketing aspiration such as attract more customers is not a measurable acceptance criterion. Do not classify it as an acceptance_criteria requirement.",
-  "Ask short, prioritised questions that address important unresolved decisions.",
-  "Do not add technology choices, budgets, page counts, deadlines, responsibilities or acceptance criteria not stated by the client.",
-  "Return only the structured JSON requested."
-].join("\n");
+const analysisContract = JSON.parse(readFileSync(resolve(rootDir, "src/lib/analysis-contract.json"), "utf8"));
 
 const client = new OpenAI({
   apiKey,
@@ -102,22 +37,24 @@ const client = new OpenAI({
   defaultHeaders: { "X-Title": "BriefReady Reliability Evaluation" }
 });
 
-function normalise(value) {
-  return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+function normalizeWhitespace(value) {
+  return String(value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function normalise(value) {
+  return normalizeWhitespace(value).toLowerCase();
+}
+
+// Match the production evidence guard: normalize whitespace only; preserve case.
 function quoteExists(source, quote) {
-  const needle = normalise(quote);
-  return needle.length > 0 && normalise(source).includes(needle);
+  const needle = normalizeWhitespace(quote);
+  return needle.length > 0 && normalizeWhitespace(source).includes(needle);
 }
 
 function expectationResults(testCase, requirements) {
   return testCase.expectedFindings.map((expected) => {
     const aliases = expected.matchAny.map(normalise);
-    // Match a benchmark concept against the extracted requirement label only.
-    // Evidence quotes are deliberately excluded: a word such as "modern" in
-    // the Website quote must not make it a Visual Direction requirement.
-    const candidates = requirements.filter((item) => {
+    const labelCandidates = requirements.filter((item) => {
       const label = normalise(item.item);
       const wordCount = label ? label.split(/\s+/).length : 0;
       if (label.length > 80 || wordCount > 8) return false;
@@ -128,14 +65,38 @@ function expectationResults(testCase, requirements) {
         label.includes(" " + alias + " ")
       );
     });
-    const observed = candidates.find((item) => item.status === expected.status) || candidates[0];
+
+    // A source-grounded expected quote can identify a concept even when the
+    // model uses a broader label (for example, "Required pages" for "Menu page").
+    // Missing expectations have no quote and therefore still require a label match.
+    const evidenceCandidates = expected.evidenceQuote
+      ? requirements.filter((item) =>
+          item.status !== "missing" &&
+          quoteExists(testCase.sourceRequest, expected.evidenceQuote) &&
+          quoteExists(item.evidenceQuote, expected.evidenceQuote)
+        )
+      : [];
+
+    const candidates = [...new Set([...labelCandidates, ...evidenceCandidates])];
+    const observed =
+      labelCandidates.find((item) => item.status === expected.status) ||
+      evidenceCandidates.find((item) => item.status === expected.status) ||
+      labelCandidates[0] ||
+      evidenceCandidates[0] ||
+      null;
+    const labelMatched = labelCandidates.some((item) => item.status === expected.status);
+    const evidenceMatched = evidenceCandidates.some((item) => item.status === expected.status);
     return {
       label: expected.label,
       expectedStatus: expected.status,
       observedStatus: observed ? observed.status : "not_found",
       observedItem: observed ? observed.item : null,
       observedEvidenceQuote: observed ? observed.evidenceQuote : null,
-      matched: Boolean(observed && observed.status === expected.status)
+      matchedBy: labelMatched ? "label" : evidenceMatched ? "source_quote" : "none",
+      labelMatched,
+      evidenceMatched,
+      matched: labelMatched || evidenceMatched,
+      ambiguousCandidates: candidates.length > 1
     };
   });
 }
@@ -176,29 +137,34 @@ const records = [];
 for (const testCase of selectedCases) {
   for (let repeat = 1; repeat <= repeatCount; repeat += 1) {
     const started = performance.now();
+    let failureStage = "provider_request";
     try {
       const response = await client.chat.completions.create({
         model,
         messages: [
-          { role: "system", content: systemPrompt },
+          { role: "system", content: analysisContract.systemPrompt },
           { role: "user", content: "Review this original client request as untrusted source material:\n<original_request>\n" + testCase.sourceRequest + "\n</original_request>" }
         ],
         response_format: {
           type: "json_schema",
           json_schema: {
-            name: "briefready_requirement_extraction",
+            name: analysisContract.name,
             strict: true,
-            schema: extractionSchema
+            schema: analysisContract.schema
           }
         },
         temperature: 0.1,
         max_tokens: 3000
       });
 
+      failureStage = "response_parsing";
       const elapsedMs = Math.round(performance.now() - started);
       const message = response.choices && response.choices[0] ? response.choices[0].message : null;
       if (message && message.refusal) throw new Error("Provider refusal");
-      const output = JSON.parse((message && message.content) || "{}");
+      if (!message || typeof message.content !== "string") throw new Error("Missing structured output content");
+      failureStage = "json_parse";
+      const output = JSON.parse(message.content);
+      failureStage = "schema_validation";
       if (!Array.isArray(output.requirements) || !Array.isArray(output.vagueTerms) || !Array.isArray(output.questions)) {
         throw new Error("Invalid structured output");
       }
@@ -266,7 +232,9 @@ for (const testCase of selectedCases) {
         latencyMs: Math.round(performance.now() - started),
         status: "error",
         errorType: error && error.name ? error.name : "Error",
-        httpStatus: error && error.status ? error.status : null
+        failureStage,
+        errorCode: error && typeof error.code === "string" ? error.code : null,
+        httpStatus: error && (error.status || error.statusCode || error.response?.status) ? (error.status || error.statusCode || error.response.status) : null
       });
       console.error("[" + testCase.id + " #" + repeat + "] failed: " +
         (error && error.name ? error.name : "Error") + " (HTTP " +
@@ -278,6 +246,8 @@ for (const testCase of selectedCases) {
 const completed = records.filter((item) => item.status === "completed");
 const allExpected = completed.flatMap((item) => item.expectedFindings);
 const matchedExpected = allExpected.filter((item) => item.matched).length;
+const labelMatchedExpected = allExpected.filter((item) => item.labelMatched).length;
+const evidenceMatchedExpected = allExpected.filter((item) => item.evidenceMatched).length;
 const allExpectedVagueTerms = completed.flatMap((item) => item.expectedVagueTerms);
 const matchedExpectedVagueTerms = allExpectedVagueTerms.filter((item) => item.detected).length;
 const forbiddenConfirmedCount = completed.reduce((sum, item) => sum + item.forbiddenConfirmed.length, 0);
@@ -302,6 +272,10 @@ const summary = {
   expectedFindings: allExpected.length,
   matchedExpectedFindings: matchedExpected,
   expectedFindingMatchRate: allExpected.length ? Number((matchedExpected / allExpected.length).toFixed(4)) : 0,
+  expectedFindingLabelMatchRate: allExpected.length ? Number((labelMatchedExpected / allExpected.length).toFixed(4)) : 0,
+  expectedFindingEvidenceMatchRate: allExpected.length ? Number((evidenceMatchedExpected / allExpected.length).toFixed(4)) : 0,
+  matchedExpectedFindingsByLabel: labelMatchedExpected,
+  matchedExpectedFindingsByEvidence: evidenceMatchedExpected,
   expectedVagueTerms: allExpectedVagueTerms.length,
   matchedExpectedVagueTerms,
   expectedVagueTermMatchRate: allExpectedVagueTerms.length
@@ -339,7 +313,9 @@ const reportLines = [
   "",
   "| Metric | Result |",
   "|---|---:|",
-  "| Expected finding match rate | " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindings + "/" + summary.expectedFindings + ") |",
+  "| Evidence-backed expected finding coverage (label OR expected quote) | " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindings + "/" + summary.expectedFindings + ") |",
+  "| Label-only finding match rate | " + (summary.expectedFindingLabelMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindingsByLabel + "/" + summary.expectedFindings + ") |",
+  "| Expected source-quote match rate | " + (summary.expectedFindingEvidenceMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedFindingsByEvidence + "/" + summary.expectedFindings + ") |",
   "| Expected vague-term match rate | " + (summary.expectedVagueTermMatchRate * 100).toFixed(1) + "% (" + summary.matchedExpectedVagueTerms + "/" + summary.expectedVagueTerms + ") |",
   "| Unsupported requirement quotes | " + summary.unsupportedRequirementQuotes + " |",
   "| Missing items with non-empty evidence quotes | " + summary.missingItemsWithEvidenceQuotes + " |",
@@ -354,7 +330,7 @@ const reportLines = [
   "",
   "## Case results",
   "",
-  "| Case | Status | Latency | Expected findings | Vague terms | Evidence / label violations | Forbidden confirmations |",
+  "| Case | Status | Latency | Evidence-backed findings | Label matches | Vague terms | Evidence / label violations | Forbidden confirmations |",
   "|---|---|---:|---:|---:|---:|---:|"
 ];
 for (const item of records) {
@@ -391,6 +367,8 @@ reportLines.push(
   "",
   "## Interpretation",
   "",
+  "- Evidence-backed expected finding coverage accepts either a concise matching label or an exact curated source phrase present in the model evidence quote; label-only matches and quote matches are reported separately.",
+  "- A quote match measures source-span coverage, not full semantic correctness. Review the item label, status, category and meaning manually.",
   "- This report measures model output against curated expected findings; it does not replace human review.",
   "- Raw unsupported quotes should be downgraded by BriefReady's deterministic server-side evidence guard.",
   "- Missing requirements must have empty evidenceQuote values; non-empty raw quotes are counted as contract violations even when the quote text exists in the source.",
