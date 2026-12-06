@@ -10,6 +10,18 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(new Set(reliabilityCases.map((testCase) => testCase.id)).size).toBe(20);
   });
 
+  it("covers vague website timing and an omitted page list as distinct regression findings", () => {
+    const testCase = reliabilityCases.find((item) => item.id === "BR-02");
+    expect(testCase).toBeDefined();
+
+    const timing = testCase!.expectedFindings.find((finding) => finding.label === "Delivery timing");
+    const pages = testCase!.expectedFindings.find((finding) => finding.label === "Page list");
+
+    expect(timing).toMatchObject({ status: "unclear", evidenceQuote: "quickly" });
+    expect(pages).toMatchObject({ status: "missing", evidenceQuote: "" });
+    expect(testCase!.expectedVagueTerms).toEqual(expect.arrayContaining(["modern", "quickly", "premium"]));
+  });
+
   it.each(reliabilityCases)("$id — $title", (testCase) => {
     expect(testCase.sourceRequest.length).toBeGreaterThanOrEqual(12);
     expect(testCase.expectedFindings.length).toBeGreaterThan(0);
