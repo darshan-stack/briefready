@@ -14,7 +14,7 @@ This plan defines repeatable quality checks for the BriefReady MVP against the o
 | Browser/API acceptance | Verify actual deployed user journey and error states | Manual checklist below |
 | User testing | Verify target users understand and can use the output | docs/user-testing-sheet.md |
 
-The 20-case dataset is in test-data/reliability-cases.json. It includes clear requests, vague requests, missing information, conflicting dates, negative constraints, responsibility assignments, numeric acceptance criteria, typos, long requests, privacy requirements, localisation, integrations and multi-step workflows.
+The 20-case dataset is in test-data/reliability-cases.json. It includes clear requests, vague requests, missing information, conflicting dates, negative constraints, responsibility assignments, numeric acceptance criteria, typos, long requests, privacy requirements, localisation, integrations and multi-step workflows. Explicitly stated exclusions (for example, no SMS reminders) are treated as confirmed constraints, not as included capabilities.
 
 ## 2. Run automated checks
 
