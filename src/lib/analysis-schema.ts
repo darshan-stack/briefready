@@ -13,7 +13,7 @@ export const ExtractionSchema = z.object({
     status: RequirementStatusSchema,
     evidenceQuote: z.string().max(500),
     reason: z.string().max(280)
-  }).strict()).max(35),
+  }).strict()).max(20),
   vagueTerms: z.array(z.object({
     term: z.string().min(1).max(100),
     evidenceQuote: z.string().min(1).max(180),
