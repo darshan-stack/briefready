@@ -331,12 +331,13 @@ const reportLines = [
   "## Case results",
   "",
   "| Case | Status | Latency | Evidence-backed findings | Label matches | Vague terms | Evidence / label violations | Forbidden confirmations |",
-  "|---|---|---:|---:|---:|---:|---:|"
+  "|---|---|---:|---:|---:|---:|---:|---:|---:|"
 ];
 for (const item of records) {
   if (item.status === "completed") {
     reportLines.push("| " + item.id + " #" + item.repeat + " | Complete | " + item.latencyMs + " ms | " +
       item.expectedFindings.filter((finding) => finding.matched).length + "/" + item.expectedFindings.length +
+      " | " + item.expectedFindings.filter((finding) => finding.labelMatched).length + "/" + item.expectedFindings.length +
       " | " + item.expectedVagueTerms.filter((term) => term.detected).length + "/" + item.expectedVagueTerms.length +
       " | " + (item.invalidRequirementQuotes + item.missingEvidenceQuoteViolations + item.invalidRequirementLabels + item.invalidVagueQuotes) + " | " + item.forbiddenConfirmed.length + " |");
   } else {
@@ -382,7 +383,8 @@ writeFileSync(markdownPath, reportLines.join("\n") + "\n");
 console.log("\nEvaluation complete.");
 console.log("JSON report: " + jsonPath);
 console.log("Markdown report: " + markdownPath);
-console.log("Expected finding match rate: " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "%");
+console.log("Evidence-backed expected finding coverage: " + (summary.expectedFindingMatchRate * 100).toFixed(1) + "%");
+console.log("Label-only finding match rate: " + (summary.expectedFindingLabelMatchRate * 100).toFixed(1) + "%");
 console.log("Forbidden Confirmed findings: " + forbiddenConfirmedCount);
 console.log("Unsupported quotes before guard: " + invalidQuotes);
 
