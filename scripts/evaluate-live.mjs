@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectationResults, quoteExists, vagueTermExpectationResults } from "./reliability-matching.mjs";
+import { expectationResults, normalise, quoteExists, vagueTermExpectationResults } from "./reliability-matching.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
