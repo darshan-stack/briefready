@@ -168,8 +168,11 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(analysisContract.systemPrompt).toContain("A mobile app is not a website");
     expect(analysisContract.systemPrompt).toContain("Do not create a separate requirement item solely to repeat a vague term");
     expect(analysisContract.systemPrompt).toContain('Critical output invariant: for every requirement with status "missing", evidenceQuote must be exactly the empty string "".');
+    expect(analysisContract.systemPrompt).toContain("Treat explicit phrases such as not decided, undecided, still open, not chosen, or not yet selected as Missing decisions");
+    expect(analysisContract.systemPrompt).toContain("Do not create Missing requirements for generic or optional industry-standard features");
+    expect(analysisContract.systemPrompt).toContain("return no more than 20 requirements");
     expect(analysisContract.schema.additionalProperties).toBe(false);
-    expect(analysisContract.schema.properties.requirements.maxItems).toBe(35);
+    expect(analysisContract.schema.properties.requirements.maxItems).toBe(20);
     expect(analysisContract.schema.properties.requirements.items.properties.item.maxLength).toBe(80);
     expect(analysisContract.schema.properties.requirements.items.properties.status.enum).toEqual([
       "confirmed", "unclear", "missing"
