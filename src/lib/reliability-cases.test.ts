@@ -40,6 +40,21 @@ describe("BriefReady reliability evaluation dataset", () => {
     expect(parsed.success).toBe(false);
   });
 
+  it("rejects concise labels that exceed the eight-word limit", () => {
+    const parsed = ExtractionSchema.safeParse({
+      requirements: [{
+        item: "one two three four five six seven eight nine",
+        category: "feature",
+        status: "confirmed",
+        evidenceQuote: "Add a search feature",
+        reason: "The client explicitly asked for search."
+      }],
+      vagueTerms: [],
+      questions: []
+    });
+    expect(parsed.success).toBe(false);
+  });
+
   it("clears any source quote attached to a Missing requirement", () => {
     const extraction = ExtractionSchema.parse({
       requirements: [{
